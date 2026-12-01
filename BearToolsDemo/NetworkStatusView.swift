@@ -75,7 +75,7 @@ class NetworkViewModel: ObservableObject {
                         print("网络较慢 (\(generation.description))，启用低质量模式")
                     case .g4, .g5:
                         print("高速网络 (\(generation.description))，可进行高质量传输")
-                    case .unknown:
+                    default:
                         print("未知蜂窝网络")
                     }
                 default:

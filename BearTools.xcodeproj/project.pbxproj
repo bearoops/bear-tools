@@ -61,9 +61,12 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				AppleDeviceMachines.json,
+				BaseModel.swift,
 				BearToolsWrapper.swift,
-				BTBaseModel.h,
-				BTBaseModel.m,
+				BTAntiCaptureView.h,
+				BTAntiCaptureView.m,
+				BTHandwriteView.h,
+				BTHandwriteView.m,
 				BTTools.swift,
 				FilePicker.swift,
 				MemoryMonitor.swift,
@@ -73,9 +76,6 @@
 				RunLoopMonitor.swift,
 				StackTraceHelper.swift,
 				ToolsConfig.swift,
-			);
-			publicHeaders = (
-				BTBaseModel.h,
 			);
 			target = 657B07B730BE7195002B0D86 /* BearTools */;
 		};

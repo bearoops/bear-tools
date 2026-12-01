@@ -16,8 +16,7 @@ public class BTTools: NSObject {
     }
     
     public static func pushView(controller: UIViewController) {
-        let window = UIApplication.shared.bt.window
-        let navCtl = window?.bt.visiableController?.navigationController
+        let navCtl = UIApplication.shared.bt.visiableController?.navigationController
         navCtl?.pushViewController(controller, animated: true)
     }
     

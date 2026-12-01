@@ -8,6 +8,7 @@
 import UIKit
 import CoreServices
 import Security
+import UniformTypeIdentifiers
 
 public struct BearToolsWrapper<Base> {
     public let base: Base
@@ -39,27 +40,6 @@ extension BearToolsWrapper where Base: UISegmentedControl {
     
     public var selectedTitle: String {
         base.titleForSegment(at: base.selectedSegmentIndex) ?? ""
-    }
-    
-}
-
-extension UIWindow: BearToolsCompatible {}
-extension BearToolsWrapper where Base: UIWindow {
-    
-    public var visiableController: UIViewController? {
-        var viewCtr = UIApplication.shared.bt.window?.rootViewController
-        while (true) {
-            if let controller = viewCtr?.presentedViewController {
-                viewCtr = controller
-            } else if let navCtl = viewCtr as? UINavigationController {
-                viewCtr = navCtl.topViewController
-            } else if let tabCtl = viewCtr as? UITabBarController {
-                viewCtr = tabCtl.selectedViewController;
-            } else {
-                break;
-            }
-        }
-        return viewCtr
     }
     
 }
@@ -110,6 +90,22 @@ extension BearToolsWrapper where Base: HTTPCookieStorage {
 
 extension UIApplication: BearToolsCompatible {}
 extension BearToolsWrapper where Base: UIApplication {
+    
+    public var visiableController: UIViewController? {
+        var viewCtr = window?.rootViewController
+        while (true) {
+            if let controller = viewCtr?.presentedViewController {
+                viewCtr = controller
+            } else if let navCtl = viewCtr as? UINavigationController {
+                viewCtr = navCtl.topViewController
+            } else if let tabCtl = viewCtr as? UITabBarController {
+                viewCtr = tabCtl.selectedViewController;
+            } else {
+                break;
+            }
+        }
+        return viewCtr
+    }
     
     public var activeWindowScene: UIWindowScene? {
         for scene in base.connectedScenes {
@@ -262,7 +258,7 @@ extension BearToolsWrapper where Base: UIImage {
     public func downsampleAndCompress(
         max pixel: Int? = nil,
         size mb: Float,
-        type: CFString = kUTTypeJPEG
+        type: UTType = .jpeg
     ) async throws -> Data {
         return try await withCheckedThrowingContinuation { conti in
             Task.detached {
@@ -284,7 +280,7 @@ extension BearToolsWrapper where Base: UIImage {
     public func downsampleAndCompress(
         max pixel: Int? = nil,
         size mb: Float,
-        type: CFString = kUTTypeJPEG
+        type: UTType = .jpeg
     ) throws -> Data {
         let cgImage: CGImage
         if let pixel,
@@ -359,10 +355,11 @@ extension BearToolsWrapper where Base: CGImage {
      
      比如：kUTTypeJPEG
      */
-    public func compress(quality: CGFloat, type: CFString = kUTTypeJPEG) throws -> Data {
+    public func compress(quality: CGFloat, type: UTType = .jpeg) throws -> Data {
 //        let date = Date()
         let data = NSMutableData()
-        guard let destination = CGImageDestinationCreateWithData(data, type, 1, nil) else {
+        let typeStr = type.identifier as CFString
+        guard let destination = CGImageDestinationCreateWithData(data, typeStr, 1, nil) else {
             throw ImageErr.destinationFailed
         }
         let options: [CFString: Any] = [
@@ -407,7 +404,7 @@ extension BearToolsWrapper where Base == Data {
         // 将 DER 公钥数据转换为 SecKey
         let secKey = SecKeyCreateWithData(base as CFData, attributes as CFDictionary, &error)
         if let error = error?.takeRetainedValue() {
-//            Tools.debugPrint("Error: \(error)")
+            BTTools.debugPrint("Error: \(error)")
         }
         return secKey
     }
