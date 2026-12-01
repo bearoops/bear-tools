@@ -1,6 +1,6 @@
 //
 //  MIME.swift
-//  SailBaseTools
+//  BearTools
 //
 //  Created by 小熊 on 2025/12/8.
 //
@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 import MobileCoreServices
 
 /// MIME 类型结构体
-public struct MIME: Hashable {
+public struct MIME: Hashable, Sendable {
     
     /// 主类型（如：image, application, text 等）
     public let type: String
@@ -97,13 +97,13 @@ extension MIME: ExpressibleByStringLiteral, CustomStringConvertible {
 
 extension Set where Element == MIME {
     /// 检查是否接受指定的 MIME 类型
-    public func accepts(_ MIME: MIME) -> Bool {
+    public func accepts(_ mime: MIME) -> Bool {
         // 如果集合中包含通配符，检查主类型
         for accepted in self {
-            if accepted.subtype == "*" && accepted.type == MIME.type {
+            if accepted.subtype == "*" && accepted.type == mime.type {
                 return true
             }
-            if accepted == MIME {
+            if accepted == mime {
                 return true
             }
         }
@@ -118,7 +118,7 @@ extension Set where Element == MIME {
 
 extension MIME: Codable, CaseIterable {
     
-    public static var allCases: [MIME] = [
+    public static let allCases: [MIME] = [
         .jpeg, .png, .gif, .webp, .heic,
         .mp4, .quicktime, .mpeg, .avi,
         .pdf, .json, .zip, .octetStream,
@@ -129,13 +129,13 @@ extension MIME: Codable, CaseIterable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         let string = try container.decode(String.self)
-        guard let MIME = MIME(string) else {
+        guard let mime = MIME(string) else {
             throw DecodingError.dataCorruptedError(
                 in: container,
                 debugDescription: "无效的 MIME 类型字符串: \(string)"
             )
         }
-        self = MIME
+        self = mime
     }
     
     public func encode(to encoder: Encoder) throws {
@@ -285,36 +285,37 @@ extension MIME {
     
     public static let extToMimeMap: [String: MIME] = [
         "jpg": .jpeg, "jpeg": .jpeg,
-        "png": .png,
-        "gif": .gif,
-        "webp": .webp,
+        "png": .png, "gif": .gif,
         "heic": .heic, "heif": .heif,
-        "pdf": .pdf,
-        "zip": .zip,
-        "txt": .plainText,
+        "webp": .webp, "pdf": .pdf,
+        "zip": .zip, "txt": .plainText,
         "html": .html, "htm": .html,
-        "css": .css,
-        "json": .json,
-        "mp4": .mp4,
-        "mp3": .mp3,
+        "css": .css, "json": .json,
+        "mp4": .mp4, "mp3": .mp3,
         "wav": .wav
     ]
     
-    public static let mimeToExtMap: [MIME: [String]] = [
-        .jpeg: ["jpg", "jpeg"],
-        .png: ["png"],
-        .gif: ["gif"],
-        .webp: ["webp"],
-        .heic: ["heic"], .heif: ["heif"],
-        .pdf: ["pdf"],
-        .zip: ["zip"],
-        .plainText: ["txt"],
-        .html: ["html", "htm"],
-        .css: ["css"],
-        .json: ["json"],
-        .mp4: ["mp4"],
-        .mp3: ["mp3"],
-        .wav: ["wav"]
+    public static let mimeToExtMap: [MIME: String] = [
+        .jpeg: "jpeg", .png: "png",
+        .gif: "gif", .webp: "webp",
+        .heic: "heic", .heif: "heif",
+        .pdf: "pdf", .zip: "zip",
+        .plainText: "txt", .html: "html",
+        .css: "css", .json: "json",
+        .mp4: "mp4", .mp3: "mp3",
+        .wav: "wav"
     ]
+    
+    init?(ext: String) {
+        if let mime = MIME.extToMimeMap[ext] {
+            self = mime
+        } else {
+            return nil
+        }
+    }
+    
+    public func toExt() -> String? {
+        MIME.mimeToExtMap[self]
+    }
     
 }

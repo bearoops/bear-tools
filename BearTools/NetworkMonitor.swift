@@ -9,7 +9,7 @@ import Network
 import CoreTelephony
 import Combine
 
-class NetworkMonitor {
+public class NetworkMonitor {
 
     private let pathMonitor = NWPathMonitor()
     private let queue = DispatchQueue(label: "com.bear.network.monitor")
@@ -19,7 +19,7 @@ class NetworkMonitor {
     private let _cellularDetails = CurrentValueSubject<CellularDetails?, Never>(nil)
     private let _isUsingVPN = CurrentValueSubject<Bool, Never>(false)
     
-    init() {
+    public init() {
         startMonitoring()
     }
     
@@ -44,7 +44,7 @@ class NetworkMonitor {
     // MARK: - 公开的信号接口
     
     /// 完整的网络信息信号
-    var networkInfoChanged: AnyPublisher<(status: NetworkStatus, details: CellularDetails?, isVPN: Bool), Never> {
+    public var networkInfoChanged: AnyPublisher<(status: NetworkStatus, details: CellularDetails?, isVPN: Bool), Never> {
         Publishers.CombineLatest3(
             _networkStatus.removeDuplicates(),
             _cellularDetails.removeDuplicates(),
@@ -55,7 +55,7 @@ class NetworkMonitor {
     }
     
     /// 网络状态变化信号（包含新旧值）
-    var networkStatusChanged: AnyPublisher<(old: NetworkStatus, new: NetworkStatus), Never> {
+    public var networkStatusChanged: AnyPublisher<(old: NetworkStatus, new: NetworkStatus), Never> {
         _networkStatus
             .removeDuplicates()
             .scan((.unknown, .unknown)) { previous, current in
@@ -65,7 +65,7 @@ class NetworkMonitor {
             .eraseToAnyPublisher()
     }
     
-    var cellularDetailsChanged: AnyPublisher<(old: CellularDetails?, new: CellularDetails?), Never> {
+    public var cellularDetailsChanged: AnyPublisher<(old: CellularDetails?, new: CellularDetails?), Never> {
         _cellularDetails
             .removeDuplicates()
             .scan((nil, nil)) { previous, current in
@@ -75,13 +75,13 @@ class NetworkMonitor {
             .eraseToAnyPublisher()
     }
     
-    var vpnStatusChanged: AnyPublisher<Bool, Never> {
+    public var vpnStatusChanged: AnyPublisher<Bool, Never> {
         _isUsingVPN
             .removeDuplicates()
             .eraseToAnyPublisher()
     }
     
-    func startMonitoring() {
+    public func startMonitoring() {
         pathMonitor.pathUpdateHandler = { [weak self] path in
             self?.handlePathUpdate(path)
         }
@@ -89,7 +89,7 @@ class NetworkMonitor {
         handlePathUpdate(pathMonitor.currentPath)
     }
     
-    func stopMonitoring() {
+    public func stopMonitoring() {
         pathMonitor.cancel()
     }
     
@@ -130,13 +130,13 @@ class NetworkMonitor {
 
 extension NetworkMonitor {
     
-    enum NetworkStatus: Equatable {
+    public enum NetworkStatus: Equatable {
         case unavailable
         case wifi
         case cellular(CellularGeneration)
         case unknown
         
-        static func == (lhs: NetworkStatus, rhs: NetworkStatus) -> Bool {
+        public static func == (lhs: NetworkStatus, rhs: NetworkStatus) -> Bool {
             switch (lhs, rhs) {
             case (.unavailable, .unavailable),
                  (.wifi, .wifi),
@@ -149,7 +149,7 @@ extension NetworkMonitor {
             }
         }
         
-        var description: String {
+        public var description: String {
             switch self {
             case .unavailable:
                 return "网络不可用"
@@ -162,7 +162,7 @@ extension NetworkMonitor {
             }
         }
         
-        var isAvailable: Bool {
+        public var isAvailable: Bool {
             switch self {
             case .wifi, .cellular(_):
                 return true
@@ -171,22 +171,22 @@ extension NetworkMonitor {
             }
         }
         
-        var isCellular: Bool {
+        public var isCellular: Bool {
             if case .cellular = self {
                 return true
             }
             return false
         }
         
-        var isWifi: Bool {
+        public var isWifi: Bool {
             return self == .wifi
         }
     }
     
-    enum CellularGeneration: Equatable {
+    public enum CellularGeneration: Equatable {
         case unknown, g2, g3, g4, g5
         
-        var description: String {
+        public var description: String {
             switch self {
             case .unknown: return ""
             case .g2: return "2G"
@@ -196,12 +196,12 @@ extension NetworkMonitor {
             }
         }
         
-        var displayName: String {
+        public var displayName: String {
             description
         }
         
         /// 是否为低速网络
-        var isSlowNetwork: Bool {
+        public var isSlowNetwork: Bool {
             switch self {
             case .g2, .g3:
                 return true
@@ -211,7 +211,7 @@ extension NetworkMonitor {
         }
         
         /// 是否为高速网络
-        var isHighSpeedNetwork: Bool {
+        public var isHighSpeedNetwork: Bool {
             switch self {
             case .g4, .g5:
                 return true
@@ -222,8 +222,8 @@ extension NetworkMonitor {
     }
     
     // 蜂窝网络详情结构
-    struct CellularDetails: Equatable {
-        let generation: CellularGeneration
+    public struct CellularDetails: Equatable {
+        public let generation: CellularGeneration
         let radioAccessTechnology: String?
         
         init(info: CTTelephonyNetworkInfo?) {
@@ -261,7 +261,7 @@ extension NetworkMonitor {
             }
         }
         
-        static func == (lhs: CellularDetails, rhs: CellularDetails) -> Bool {
+        public static func == (lhs: CellularDetails, rhs: CellularDetails) -> Bool {
             return lhs.radioAccessTechnology == rhs.radioAccessTechnology
         }
     }

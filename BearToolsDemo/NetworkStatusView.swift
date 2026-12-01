@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Combine
+import BearTools
 
 class NetworkViewModel: ObservableObject {
     
@@ -18,6 +19,7 @@ class NetworkViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     
     init() {
+        BTTools.dismissKeyboard()
         // 订阅网络状态
         networkMonitor.networkStatusChanged
             .receive(on: DispatchQueue.main)

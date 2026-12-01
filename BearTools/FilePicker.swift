@@ -9,7 +9,7 @@ import Foundation
 import PhotosUI
 import CoreServices
 
-@MainActor @objc(SailFilePicker)
+@MainActor @objc(BTFilePicker)
 public class FilePicker: NSObject, UIAdaptivePresentationControllerDelegate {
         
     public static let shared = FilePicker()
@@ -17,8 +17,8 @@ public class FilePicker: NSObject, UIAdaptivePresentationControllerDelegate {
     var checkedContnts: [Mode: CheckedContinuation<Any, Error>] = [:]
     
     public func pickFromAlbum(
-        limit count: Int = 1,
-        mime types: [MIME] = [.anyImage, .anyVideo]
+        mime types: [MIME],
+        limit count: Int = 1
     ) async throws -> [Result] {
         if #available(iOS 14.0, *) {
             var config = PHPickerConfiguration(photoLibrary: .shared())
@@ -67,8 +67,8 @@ public class FilePicker: NSObject, UIAdaptivePresentationControllerDelegate {
      @param multiselect 是否多选
      */
     public func pickFromFileApp(
-        multiselect: Bool = false,
-        mime types: [MIME] = [.any]
+        mime types: [MIME],
+        multiselect: Bool = false
     ) async throws -> [Result] {
         let mts = types.isEmpty ? [.any] : types
         let pickerCtr: UIDocumentPickerViewController
@@ -109,7 +109,7 @@ public class FilePicker: NSObject, UIAdaptivePresentationControllerDelegate {
     }
 
     public enum Err: Error {
-        case authDenied, cancel, unaccessible
+        case cancel, unaccessible
         case loadImageFailed(Error?)
         case loadFileFailed(Error?)
         case copyFileFailed(Error?)
@@ -268,6 +268,21 @@ extension FilePicker.Result {
             return size
         }
         return -1
+    }
+    
+    public func loadData() async throws -> Data {
+        guard let item, let uti = self.mime.uti else {
+            throw FilePicker.Err.loadFileFailed(nil)
+        }
+        return try await withCheckedThrowingContinuation { conti in
+            item.loadDataRepresentation(forTypeIdentifier: uti) { data, error in
+                if let data {
+                    conti.resume(returning: data)
+                } else {
+                    conti.resume(throwing: FilePicker.Err.loadImageFailed(error))
+                }
+            }
+        }
     }
     
     public func loadImage() async throws -> UIImage {

@@ -1,8 +1,8 @@
 //
-//  OptWrapper.swift
-//  bocl
+//  BearToolsWrapper.swift
+//  BearTools
 //
-//  Created by 小熊 on 2025/10/20.
+//  Created by issuser on 2026/11/4.
 //
 
 import UIKit
@@ -19,25 +19,14 @@ public struct BearToolsWrapper<Base> {
 public protocol BearToolsCompatible {}
 extension BearToolsCompatible {
     public var bt: BearToolsWrapper<Self> {
-        get { BearToolsWrapper(self) }
-        set {}
+        BearToolsWrapper(self)
     }
     public static var bt: BearToolsWrapper<Self>.Type {
-        get { BearToolsWrapper<Self>.self }
-        set {}
+        BearToolsWrapper<Self>.self
     }
 }
 
-@globalActor
-private actor BackgroundActor {
-    static let shared = BackgroundActor()
-}
-
-public enum ToolsError: Error {
-    
-}
-
-public enum ImageError: Error {
+public enum ImageErr: Error {
     case noImage
     case sourceFailed
     case thumbnailFailed
@@ -45,23 +34,123 @@ public enum ImageError: Error {
     case finalizeFailed
 }
 
+extension UISegmentedControl: BearToolsCompatible {}
+extension BearToolsWrapper where Base: UISegmentedControl {
+    
+    public var selectedTitle: String {
+        base.titleForSegment(at: base.selectedSegmentIndex) ?? ""
+    }
+    
+}
+
+extension UIWindow: BearToolsCompatible {}
+extension BearToolsWrapper where Base: UIWindow {
+    
+    public var visiableController: UIViewController? {
+        var viewCtr = UIApplication.shared.bt.window?.rootViewController
+        while (true) {
+            if let controller = viewCtr?.presentedViewController {
+                viewCtr = controller
+            } else if let navCtl = viewCtr as? UINavigationController {
+                viewCtr = navCtl.topViewController
+            } else if let tabCtl = viewCtr as? UITabBarController {
+                viewCtr = tabCtl.selectedViewController;
+            } else {
+                break;
+            }
+        }
+        return viewCtr
+    }
+    
+}
+
+extension DispatchQueue: BearToolsCompatible {}
+extension BearToolsWrapper where Base: DispatchQueue {
+    
+    public func run(work: @escaping @convention(block) () -> Void) {
+        if Thread.isMainThread {
+            work()
+        } else {
+            base.async(execute: work)
+        }
+    }
+    
+}
+
+extension UITableView: BearToolsCompatible {}
+extension BearToolsWrapper where Base: UITableView {
+    
+    public func dequeueOrCreateCell<Cell>(
+        style: UITableViewCell.CellStyle = .default,
+        identifier: String
+    ) -> Cell where Cell: UITableViewCell {
+        let cell = base.dequeueReusableCell(withIdentifier: identifier)
+        if let cell = cell as? Cell {
+            return cell
+        }
+        return Cell(style: .default, reuseIdentifier: identifier)
+    }
+    
+}
+
+extension HTTPCookieStorage: BearToolsCompatible {}
+extension BearToolsWrapper where Base: HTTPCookieStorage {
+    
+    public func cookie(for url: URL, name: String) -> HTTPCookie? {
+        let cookies = base.cookies(for: url) ?? []
+        for cookie in cookies {
+            if cookie.name == name {
+                return cookie
+            }
+        }
+        return nil;
+    }
+    
+}
+
 extension UIApplication: BearToolsCompatible {}
 extension BearToolsWrapper where Base: UIApplication {
     
-    public var window: UIWindow? {
-        var windowScene: UIWindowScene?
+    public var activeWindowScene: UIWindowScene? {
         for scene in base.connectedScenes {
-            if let ws = scene as? UIWindowScene {
-                windowScene = ws
-                if #available(iOS 15.0, *) {
-                    if scene.activationState == .foregroundActive,
-                       let window = ws.keyWindow  {
-                        return window
-                    }
-                }
+            if let windowScene = scene as? UIWindowScene,
+                windowScene.activationState == .foregroundActive {
+                return windowScene
             }
         }
-        return windowScene?.windows.first
+        return nil
+    }
+    public var windowScene: UIWindowScene? {
+        base.connectedScenes.first as? UIWindowScene
+    }
+    
+    public var keyWindow: UIWindow? {
+        if let window = activeWindowScene?.bt.keyWindow {
+            return window
+        }
+        for scene in base.connectedScenes {
+            if let windowScene = scene as? UIWindowScene,
+                let window = windowScene.bt.keyWindow {
+                return window
+            }
+        }
+        return nil
+    }
+        
+    public var window: UIWindow? {
+        if let window = keyWindow {
+            return window
+        }
+        if let window = activeWindowScene?.windows.first {
+            return window
+        }
+        for scene in base.connectedScenes {
+            if let windowScene = scene as? UIWindowScene,
+                let window = windowScene.windows.first {
+                return window
+            }
+        }
+        return nil
     }
     
     public func present(_ viewCtr: UIViewController, animated flag: Bool,
@@ -73,6 +162,25 @@ extension BearToolsWrapper where Base: UIApplication {
         fromCtr?.present(viewCtr, animated: flag, completion: completion)
     }
 
+}
+
+extension UIWindowScene: BearToolsCompatible {}
+extension BearToolsWrapper where Base: UIWindowScene {
+    
+    public var keyWindow: UIWindow? {
+        if #available(iOS 15.0, *) {
+            if let window = base.keyWindow {
+                return window
+            }
+        }
+        for window in base.windows {
+            if window.isKeyWindow {
+                return window
+            }
+        }
+        return nil
+    }
+    
 }
 
 extension FileManager: BearToolsCompatible {}
@@ -108,6 +216,32 @@ extension BearToolsWrapper where Base: FileManager {
 extension String: BearToolsCompatible {}
 extension BearToolsWrapper where Base == String {
 
+    /// 从可打印 ASCII 字符集（空格到 ~）中随机取 count 个字符
+    public static func randomASCIIString(count: Int) -> String {
+        guard count > 0 else { return "" }
+        let printableASCII: [Character] = (32...126)
+            .compactMap { UnicodeScalar($0) }
+            .map(Character.init)
+        return String((0..<count).map { _ in printableASCII.randomElement()! })
+    }
+
+    /// 从指定的字符集中随机取 count 个字符
+    public static func randomString(count: Int, from characters: [Character]) -> String {
+        guard count > 0, !characters.isEmpty else { return "" }
+        return String((0..<count).map { _ in characters.randomElement()! })
+    }
+    
+    public func boolValue(default: Bool = false) -> Bool {
+        switch base.lowercased() {
+        case "true", "yes", "y", "1":
+            return true
+        case "false", "no", "n", "0":
+            return false
+        default:
+            return `default`
+        }
+    }
+    
     public func extToMIME() -> String {
         switch base.lowercased() {
         case "jpg", "jpeg": return "image/jpeg"
@@ -124,29 +258,46 @@ extension BearToolsWrapper where Base == String {
 extension UIImage: BearToolsCompatible {}
 extension BearToolsWrapper where Base: UIImage {
     
-    /**
-     压缩尺寸大小与数据大小
-     
-     长度为nil时，跳过尺寸压缩。
-     */
-    @BackgroundActor
+    // 在其它线程压缩
     public func downsampleAndCompress(
         max pixel: Int? = nil,
         size mb: Float,
         type: CFString = kUTTypeJPEG
     ) async throws -> Data {
+        return try await withCheckedThrowingContinuation { conti in
+            Task.detached {
+                do {
+                    let data = try downsampleAndCompress(max: pixel, size: mb, type: type)
+                    conti.resume(returning: data)
+                } catch {
+                    conti.resume(throwing: error)
+                }
+            }
+        }
+    }
+
+    /**
+     压缩尺寸大小与数据大小
+     
+     长度为nil时，跳过尺寸压缩。
+     */
+    public func downsampleAndCompress(
+        max pixel: Int? = nil,
+        size mb: Float,
+        type: CFString = kUTTypeJPEG
+    ) throws -> Data {
         let cgImage: CGImage
         if let pixel,
-           let data = await base.jpegData(compressionQuality: 1) {
-            cgImage = try await data.bt.downsampleImage(max: pixel)
+           let data = base.jpegData(compressionQuality: 1) {
+            cgImage = try data.bt.downsampleImage(max: pixel)
         } else {
-            cgImage = try await toCGImage()
+            cgImage = try toCGImage()
         }
         var quality = 1.0
         var data = Data()
         var smb: Float = 0
         repeat {
-            data = try await cgImage.bt.compress(quality: quality, type: type)
+            data = try cgImage.bt.compress(quality: quality, type: type)
             smb = Float(data.count) / 1024 / 1024
             //            print(String(format: "quality: %.2f, data: %.2f", quality, smb))
             quality -= 0.1
@@ -154,25 +305,51 @@ extension BearToolsWrapper where Base: UIImage {
         return data
     }
     
-    @BackgroundActor
-    public func toCGImage() async throws -> CGImage {
+    public func toCGImage() throws -> CGImage {
         var cgImage: CGImage?
-        if let cgimage = await base.cgImage {
+        if let cgimage = base.cgImage {
             cgImage = cgimage
-        } else if let ciimage = await base.ciImage {
+        } else if let ciimage = base.ciImage {
             let context = CIContext(options: nil)
             cgImage = context.createCGImage(ciimage, from: ciimage.extent)
         }
         if let cgImage {
             return cgImage
         }
-        throw ImageError.noImage
+        throw ImageErr.noImage
+    }
+    
+    public static func image(base64: String) -> UIImage? {
+        guard let content = base64.components(separatedBy: ",").last,
+            !content.isEmpty else {
+            return nil
+        }
+        let data = Data(base64Encoded: content,
+                        options: [.ignoreUnknownCharacters])
+        if let data {
+            return UIImage(data: data)
+        }
+        return nil
     }
     
 }
 
 extension CGImage: BearToolsCompatible {}
 extension BearToolsWrapper where Base: CGImage {
+    
+    // 在其它线程压缩
+    public func compress(quality: CGFloat) async throws -> Data {
+        return try await withCheckedThrowingContinuation { conti in
+            Task.detached {
+                do {
+                    let cgImage = try compress(quality: quality)
+                    conti.resume(returning: cgImage)
+                } catch {
+                    conti.resume(throwing: error)
+                }
+            }
+        }
+    }
     
     /**
      压缩图片数据大小
@@ -182,20 +359,19 @@ extension BearToolsWrapper where Base: CGImage {
      
      比如：kUTTypeJPEG
      */
-    @BackgroundActor
-    public func compress(quality: CGFloat, type: CFString = kUTTypeJPEG) async throws -> Data {
+    public func compress(quality: CGFloat, type: CFString = kUTTypeJPEG) throws -> Data {
 //        let date = Date()
         let data = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(data, type, 1, nil) else {
-            throw ImageError.destinationFailed
+            throw ImageErr.destinationFailed
         }
         let options: [CFString: Any] = [
             kCGImageDestinationLossyCompressionQuality: quality,
             kCGImagePropertyOrientation: CGImagePropertyOrientation.up.rawValue
         ]
-        CGImageDestinationAddImage(destination, await base, options as CFDictionary)
+        CGImageDestinationAddImage(destination, base, options as CFDictionary)
         guard CGImageDestinationFinalize(destination) else {
-            throw ImageError.finalizeFailed
+            throw ImageErr.finalizeFailed
         }
 //        let interval = Date().timeIntervalSince(date)
 //        print("interval: \(interval) - quality")
@@ -207,6 +383,49 @@ extension BearToolsWrapper where Base: CGImage {
 extension Data: BearToolsCompatible {}
 extension BearToolsWrapper where Base == Data {
     
+    /// 生成指定长度的随机字节数据
+    /// - Parameter count: 字节数，比如 AES-256 就是 32
+    /// - Returns: 随机的 Data
+    public static func generateAESKey(count: Int = 32) -> Data {
+        var bytes = [UInt8](repeating: 0, count: count)
+        let status = SecRandomCopyBytes(kSecRandomDefault, count, &bytes)
+        if status == errSecSuccess {
+            return Data(bytes)
+        } else {
+            fatalError("generateAESKey error")
+        }
+    }
+    
+    // kSecAttrKeyClassPublic kSecAttrKeyClassPrivate
+    public func rsaKey(class: CFString) -> SecKey? {
+        // 定义公钥的 SecExternalFormat 和 SecItemType
+        let attributes: [String: Any] = [
+            kSecAttrKeyType as String: kSecAttrKeyTypeRSA,
+            kSecAttrKeyClass as String: `class`,
+        ]
+        var error: Unmanaged<CFError>?
+        // 将 DER 公钥数据转换为 SecKey
+        let secKey = SecKeyCreateWithData(base as CFData, attributes as CFDictionary, &error)
+        if let error = error?.takeRetainedValue() {
+//            Tools.debugPrint("Error: \(error)")
+        }
+        return secKey
+    }
+    
+    // 在其它线程压缩
+    public func downsampleImage(max pixel: Int) async throws -> CGImage {
+        return try await withCheckedThrowingContinuation { conti in
+            Task.detached {
+                do {
+                    let cgImage = try downsampleImage(max: pixel)
+                    conti.resume(returning: cgImage)
+                } catch {
+                    conti.resume(throwing: error)
+                }
+            }
+        }
+    }
+    
     /**
      压缩尺寸大小
      
@@ -214,11 +433,10 @@ extension BearToolsWrapper where Base == Data {
      
      图片强制转换成jpg格式
      */
-    @BackgroundActor
-    public func downsampleImage(max pixel: Int) async throws -> CGImage {
+    public func downsampleImage(max pixel: Int) throws -> CGImage {
 //        let date = Date()
-        guard let source = CGImageSourceCreateWithData(await base as CFData, nil) else {
-            throw ImageError.sourceFailed
+        guard let source = CGImageSourceCreateWithData(base as CFData, nil) else {
+            throw ImageErr.sourceFailed
         }
         // 设置降采样选项
         let options: [CFString: Any] = [
@@ -228,12 +446,38 @@ extension BearToolsWrapper where Base == Data {
         ]
         // 创建缩略图（真正的降采样）
         guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
-            throw ImageError.thumbnailFailed
+            throw ImageErr.thumbnailFailed
         }
 //        let interval = Date().timeIntervalSince(date)
 //        print("interval: \(interval) - pixel")
 //        print("with: \(cgImage.width), height: \(cgImage.height)")
         return cgImage
+    }
+    
+    public func toGifImage() -> UIImage? {
+        guard let source = CGImageSourceCreateWithData(base as CFData, nil) else {
+            return nil
+        }
+        let count = CGImageSourceGetCount(source)
+        guard count > 0 else {
+            return nil
+        }
+        var images: [UIImage] = []
+        var duration: Double = 0
+        for i in 0..<count {
+            guard let cgImage = CGImageSourceCreateImageAtIndex(source, i, nil) else { continue }
+            images.append(UIImage(cgImage: cgImage))
+            // 读取每一帧的延时
+            if let properties = CGImageSourceCopyPropertiesAtIndex(source, i, nil) as? [String: Any],
+               let gifDict = properties[kCGImagePropertyGIFDictionary as String] as? [String: Any] {
+                let delay = (gifDict[kCGImagePropertyGIFUnclampedDelayTime as String] as? Double)
+                         ?? (gifDict[kCGImagePropertyGIFDelayTime as String] as? Double)
+                         ?? 0.1
+                duration += delay
+            }
+        }
+        // 单帧时长 = 总时长 / 帧数
+        return UIImage.animatedImage(with: images, duration: duration)
     }
     
 }
@@ -251,7 +495,7 @@ extension BearToolsWrapper where Base == UIColor {
     public static func color(hexStr: String, alpha: CGFloat = 1,
                              placeholder: UIColor = .white) -> UIColor {
         var hs = hexStr
-        if hs.hasPrefix("#") {
+        if hs.count == 7 { // #
             hs.remove(at: hs.startIndex)
         }
         if hs.count == 6 {
@@ -262,21 +506,11 @@ extension BearToolsWrapper where Base == UIColor {
         return placeholder
     }
     
-    public static var gray3: UIColor {
-        color(hex: 0x333333)
-    }
-    public static var gray6: UIColor {
-        color(hex: 0x666666)
-    }
-    public static var gray9: UIColor {
-        color(hex: 0x999999)
-    }
-    public static var grayc: UIColor {
-        color(hex: 0xcccccc)
-    }
-    public static var graye: UIColor {
-        color(hex: 0xeeeeee)
-    }
+    public static private(set) var gray3 = #colorLiteral(red: 0.2, green: 0.2, blue: 0.2, alpha: 1)
+    public static private(set) var gray6 = #colorLiteral(red: 0.4, green: 0.4, blue: 0.4, alpha: 1)
+    public static private(set) var gray9 = #colorLiteral(red: 0.6, green: 0.6, blue: 0.6, alpha: 1)
+    public static private(set) var grayc = #colorLiteral(red: 0.8, green: 0.8, blue: 0.8, alpha: 1)
+    public static private(set) var graye = #colorLiteral(red: 0.9333333333, green: 0.9333333333, blue: 0.9333333333, alpha: 1)
     
     public func image(length: CGFloat) -> UIImage {
         let size = CGSize(width: length, height: length)
@@ -290,9 +524,20 @@ extension BearToolsWrapper where Base == UIColor {
         return image
     }
     
+    public func toHexString() -> String {
+        var r: CGFloat = 0
+        var g: CGFloat = 0
+        var b: CGFloat = 0
+        var a: CGFloat = 0
+        if base.getRed(&r, green: &g, blue: &b, alpha: &a) {
+            return String(format: "#%02X%02X%02X", Int(r * 255), Int(g * 255), Int(b * 255))
+        }
+        return ""
+    }
+    
 }
 
-//extension UITableView: OptCompatible {}
+//extension UITableView: BearToolsCompatible {}
 extension BearToolsWrapper where Base: UITableView {
     
     public func dequeueOrCreateCell<Cell>(
@@ -319,12 +564,12 @@ extension BearToolsWrapper where Base: UIView {
      
      Nib的名称要与视图类名相同
      */
-    public static func viewFromNib(bundle: Bundle = .main) -> Base? {
+    public static func viewFromNib(bundle: Bundle = .main, owner: Any? = nil) -> Base? {
         let name = NSStringFromClass(Base.self)
         let components = name.components(separatedBy: ".")
         if let nn = components.last { // Swift有命名空间
             let nib = UINib(nibName: nn, bundle: bundle)
-            let view = nib.instantiate(withOwner: nil).first
+            let view = nib.instantiate(withOwner: owner).first
             return view as? Base
         }
         return nil
@@ -360,15 +605,10 @@ extension BearToolsWrapper where Base == URLComponents {
     /**
      创建URL拆解实例
      
-     防止自动解码json字符串
      支持#在?前面的情况
      */
     public static func components(urlString: String) -> URLComponents? {
-        var charSet: CharacterSet = .urlQueryAllowed
-        charSet.insert("#")
-        let urlStr = urlString.addingPercentEncoding(withAllowedCharacters: charSet)
-        // 这个方法会对URL解码一次
-        var components = URLComponents(string: urlStr ?? urlString)
+        var components = URLComponents(string: urlString)
         if let fragment = components?.fragment,
             var idx = fragment.firstIndex(of: "?") {
             components?.fragment = String(fragment[..<idx])
@@ -412,11 +652,11 @@ extension BearToolsWrapper where Base == URLComponents {
     }
     
     /**
-     判断URL的参数是否符合匹配URL的参数
+     判断当前URL的参数是否符合匹配URL的参数
      
      @param pattern 匹配URL
      
-     /payment?xxx&a=hello+word=my&
+     /payment?xxx&=aaa&a=hello+word=my&
      
      上面URL的参数会被拆分成以下4个Item：
      
@@ -428,7 +668,7 @@ extension BearToolsWrapper where Base == URLComponents {
      
      {name = , value = (null)}
      
-     @note 匹配URL没有的参数会被忽略，没有key的参数也会被忽略。
+     @note pattern没有的参数会被忽略，没有key的参数也会被忽略。
      */
     public func queryConfirms(to pattern: URLComponents) -> Bool {
         guard let patternItems = pattern.queryItems else {
@@ -476,6 +716,142 @@ extension BearToolsWrapper where Base == Task<Never, Never> {
     
     public static func sleep(ms: UInt64) async {
         try? await Task.sleep(nanoseconds: ms * 1_000_000)
+    }
+    
+}
+
+extension UIDevice: BearToolsCompatible {}
+extension BearToolsWrapper where Base: UIDevice {
+    
+    public func orientationMask() -> UIInterfaceOrientationMask {
+        switch base.orientation {
+        case .portrait: return .portrait
+        case .landscapeLeft: return .landscapeLeft
+        case .landscapeRight: return .landscapeRight
+        case .portraitUpsideDown: return .portraitUpsideDown
+        default: return .all
+        }
+    }
+    
+    public func setOrientation(mask: UIInterfaceOrientationMask) {
+        var orientation: UIDeviceOrientation = .portrait
+        if mask.contains(.landscapeRight) {
+            orientation = .landscapeRight
+        } else if mask.contains(.landscapeLeft) {
+            orientation = .landscapeLeft
+        } else if mask.contains(.portraitUpsideDown) {
+            orientation = .portraitUpsideDown
+        }
+        let value = NSNumber(value: orientation.rawValue)
+        UIDevice.current.setValue(value, forKey: "orientation")
+    }
+    
+}
+
+extension Bundle: BearToolsCompatible {}
+extension BearToolsWrapper where Base: Bundle {
+    
+    public var displayName: String {
+        infoValue(for: .displayName)
+    }
+    
+    public var versionString: String {
+        infoValue(for: .versionString)
+    }
+    
+    public func infoValue(for key: Key) -> String {
+        if let infoDict = base.infoDictionary,
+            let value = infoDict[key.rawValue] as? String {
+            return value
+        }
+        return ""
+    }
+    
+    public enum Key: String {
+        case name = "CFBundleName"
+        case displayName = "CFBundleDisplayName"
+        case versionString = "CFBundleShortVersionString"
+        case identifier = "CFBundleIdentifier"
+        case orientations = "UISupportedInterfaceOrientations"
+    }
+    
+    public func path(forResource name: String?,
+                     ofType ext: String?,
+                     inBundle bundleName: String) -> String? {
+        if let path = base.path(forResource: bundleName, ofType: "bundle"),
+            let bundle = Bundle(path: path) {
+            return bundle.path(forResource: name, ofType: ext)
+        }
+        return nil
+    }
+    
+}
+
+extension HTTPCookie: BearToolsCompatible {}
+extension BearToolsWrapper where Base: HTTPCookie {
+    
+    public func isMatch(url: URL) -> Bool {
+        guard let host = url.host else {
+            return false
+        }
+        return isMatch(domain: host) && isMatch(path: url.path)
+    }
+    
+    // 域名匹配检查（支持通配符 .example.com）
+    public func isMatch(domain: String) -> Bool {
+        domain.hasSuffix(base.domain)
+    }
+    
+    // RFC 6265: 路径匹配要求 urlPath 以 cookiePath 开头
+    public func isMatch(path: String) -> Bool {
+        // 特殊情况：根路径匹配所有
+        if base.path == "/" {
+            return true
+        }
+        // 标准化路径（去除末尾多余的 /）
+        let cookiePath = base.path.hasSuffix("/") ? String(base.path.dropLast()) : base.path
+        let urlPath = path.hasSuffix("/") ? String(path.dropLast()) : path
+        return urlPath.hasPrefix(cookiePath)
+    }
+    
+}
+
+extension HTTPURLResponse: BearToolsCompatible {}
+extension BearToolsWrapper where Base: HTTPURLResponse {
+    
+    public func fileName(default: String = "") -> String {
+        let name = dispositionFileName()
+        if !name.isEmpty {
+            return name
+        }
+        if let typeStr = base.value(forHTTPHeaderField: "Content-Type"),
+            let ext = MIME(typeStr)?.toExt() {
+            return "\(`default`).\(ext)"
+        }
+        return `default`
+    }
+    
+    public func dispositionFileName() -> String {
+        guard let disposition = base.value(forHTTPHeaderField: "Content-Disposition") else {
+            return ""
+        }
+        let items = disposition.components(separatedBy: ";")
+        for item in items {
+            var components = item.components(separatedBy: "=")
+            let key = components.removeFirst().lowercased()
+            if key == "filename" {
+                return components.joined(separator: "=")
+            }
+        }
+        return ""
+    }
+    
+    public func isPDF() -> Bool {
+        if let typeStr = base.value(forHTTPHeaderField: "Content-Type"),
+            typeStr == "application/pdf" {
+            return true
+        }
+        return false
     }
     
 }

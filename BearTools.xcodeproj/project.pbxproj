@@ -6,23 +6,123 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		657B07C130BE7195002B0D86 /* BearTools.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 657B07B830BE7195002B0D86 /* BearTools.framework */; };
+		657B07CB30BE7195002B0D86 /* BearTools.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 657B07B830BE7195002B0D86 /* BearTools.framework */; };
+		657B07CC30BE7195002B0D86 /* BearTools.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 657B07B830BE7195002B0D86 /* BearTools.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		657B07C230BE7195002B0D86 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 65B744A22F73820300D283DC /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 657B07B730BE7195002B0D86;
+			remoteInfo = BearTools;
+		};
+		657B07C430BE7195002B0D86 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 65B744A22F73820300D283DC /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 65B744A92F73820300D283DC;
+			remoteInfo = BearToolsDemo;
+		};
+		657B07C930BE7195002B0D86 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 65B744A22F73820300D283DC /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 657B07B730BE7195002B0D86;
+			remoteInfo = BearTools;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		657B07AD30BE6FF2002B0D86 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				657B07CC30BE7195002B0D86 /* BearTools.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
-		65B744AA2F73820300D283DC /* BearTools.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BearTools.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		657B07B830BE7195002B0D86 /* BearTools.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = BearTools.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		657B07C030BE7195002B0D86 /* BearToolsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BearToolsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		65B744AA2F73820300D283DC /* BearToolsDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BearToolsDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		657B07EF30BE7645002B0D86 /* Exceptions for "BearTools" folder in "BearTools" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AppleDeviceMachines.json,
+				BearToolsWrapper.swift,
+				BTBaseModel.h,
+				BTBaseModel.m,
+				BTTools.swift,
+				FilePicker.swift,
+				MemoryMonitor.swift,
+				MIME.swift,
+				NetworkMonitor.swift,
+				ObjcWrapper.swift,
+				RunLoopMonitor.swift,
+				StackTraceHelper.swift,
+				ToolsConfig.swift,
+			);
+			publicHeaders = (
+				BTBaseModel.h,
+			);
+			target = 657B07B730BE7195002B0D86 /* BearTools */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		65B744AC2F73820300D283DC /* BearTools */ = {
+		657B079630BE6FF2002B0D86 /* BearTools */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				657B07EF30BE7645002B0D86 /* Exceptions for "BearTools" folder in "BearTools" target */,
+			);
 			path = BearTools;
+			sourceTree = "<group>";
+		};
+		657B07A330BE6FF2002B0D86 /* BearToolsTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BearToolsTests;
+			sourceTree = "<group>";
+		};
+		65B744AC2F73820300D283DC /* BearToolsDemo */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BearToolsDemo;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		657B07B530BE7195002B0D86 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		657B07BD30BE7195002B0D86 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				657B07C130BE7195002B0D86 /* BearTools.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		65B744A72F73820300D283DC /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				657B07CB30BE7195002B0D86 /* BearTools.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -32,7 +132,9 @@
 		65B744A12F73820300D283DC = {
 			isa = PBXGroup;
 			children = (
-				65B744AC2F73820300D283DC /* BearTools */,
+				65B744AC2F73820300D283DC /* BearToolsDemo */,
+				657B079630BE6FF2002B0D86 /* BearTools */,
+				657B07A330BE6FF2002B0D86 /* BearToolsTests */,
 				65B744AB2F73820300D283DC /* Products */,
 			);
 			sourceTree = "<group>";
@@ -40,34 +142,89 @@
 		65B744AB2F73820300D283DC /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				65B744AA2F73820300D283DC /* BearTools.app */,
+				65B744AA2F73820300D283DC /* BearToolsDemo.app */,
+				657B07B830BE7195002B0D86 /* BearTools.framework */,
+				657B07C030BE7195002B0D86 /* BearToolsTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
+/* Begin PBXHeadersBuildPhase section */
+		657B07B330BE7195002B0D86 /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXHeadersBuildPhase section */
+
 /* Begin PBXNativeTarget section */
-		65B744A92F73820300D283DC /* BearTools */ = {
+		657B07B730BE7195002B0D86 /* BearTools */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 65B744B52F73820400D283DC /* Build configuration list for PBXNativeTarget "BearTools" */;
+			buildConfigurationList = 657B07CD30BE7195002B0D86 /* Build configuration list for PBXNativeTarget "BearTools" */;
 			buildPhases = (
-				65B744A62F73820300D283DC /* Sources */,
-				65B744A72F73820300D283DC /* Frameworks */,
-				65B744A82F73820300D283DC /* Resources */,
+				657B07B330BE7195002B0D86 /* Headers */,
+				657B07B430BE7195002B0D86 /* Sources */,
+				657B07B530BE7195002B0D86 /* Frameworks */,
+				657B07B630BE7195002B0D86 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			fileSystemSynchronizedGroups = (
-				65B744AC2F73820300D283DC /* BearTools */,
-			);
 			name = BearTools;
 			packageProductDependencies = (
 			);
 			productName = BearTools;
-			productReference = 65B744AA2F73820300D283DC /* BearTools.app */;
+			productReference = 657B07B830BE7195002B0D86 /* BearTools.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		657B07BF30BE7195002B0D86 /* BearToolsTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 657B07D030BE7195002B0D86 /* Build configuration list for PBXNativeTarget "BearToolsTests" */;
+			buildPhases = (
+				657B07BC30BE7195002B0D86 /* Sources */,
+				657B07BD30BE7195002B0D86 /* Frameworks */,
+				657B07BE30BE7195002B0D86 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				657B07C330BE7195002B0D86 /* PBXTargetDependency */,
+				657B07C530BE7195002B0D86 /* PBXTargetDependency */,
+			);
+			name = BearToolsTests;
+			packageProductDependencies = (
+			);
+			productName = BearToolsTests;
+			productReference = 657B07C030BE7195002B0D86 /* BearToolsTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		65B744A92F73820300D283DC /* BearToolsDemo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 65B744B52F73820400D283DC /* Build configuration list for PBXNativeTarget "BearToolsDemo" */;
+			buildPhases = (
+				65B744A62F73820300D283DC /* Sources */,
+				65B744A72F73820300D283DC /* Frameworks */,
+				65B744A82F73820300D283DC /* Resources */,
+				657B07AD30BE6FF2002B0D86 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				657B07CA30BE7195002B0D86 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				65B744AC2F73820300D283DC /* BearToolsDemo */,
+			);
+			name = BearToolsDemo;
+			packageProductDependencies = (
+			);
+			productName = BearTools;
+			productReference = 65B744AA2F73820300D283DC /* BearToolsDemo.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -80,6 +237,14 @@
 				LastSwiftUpdateCheck = 2620;
 				LastUpgradeCheck = 2620;
 				TargetAttributes = {
+					657B07B730BE7195002B0D86 = {
+						CreatedOnToolsVersion = 26.2;
+						LastSwiftMigration = 2620;
+					};
+					657B07BF30BE7195002B0D86 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = 65B744A92F73820300D283DC;
+					};
 					65B744A92F73820300D283DC = {
 						CreatedOnToolsVersion = 26.2;
 					};
@@ -99,12 +264,28 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				65B744A92F73820300D283DC /* BearTools */,
+				65B744A92F73820300D283DC /* BearToolsDemo */,
+				657B07B730BE7195002B0D86 /* BearTools */,
+				657B07BF30BE7195002B0D86 /* BearToolsTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		657B07B630BE7195002B0D86 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		657B07BE30BE7195002B0D86 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		65B744A82F73820300D283DC /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -115,6 +296,20 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		657B07B430BE7195002B0D86 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		657B07BC30BE7195002B0D86 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		65B744A62F73820300D283DC /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -124,7 +319,180 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		657B07C330BE7195002B0D86 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 657B07B730BE7195002B0D86 /* BearTools */;
+			targetProxy = 657B07C230BE7195002B0D86 /* PBXContainerItemProxy */;
+		};
+		657B07C530BE7195002B0D86 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 65B744A92F73820300D283DC /* BearToolsDemo */;
+			targetProxy = 657B07C430BE7195002B0D86 /* PBXContainerItemProxy */;
+		};
+		657B07CA30BE7195002B0D86 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 657B07B730BE7195002B0D86 /* BearTools */;
+			targetProxy = 657B07C930BE7195002B0D86 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		657B07CE30BE7195002B0D86 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALLOW_TARGET_PLATFORM_SPECIALIZATION = YES;
+				BUILD_LIBRARY_FOR_DISTRIBUTION = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DEVELOPMENT_TEAM = "";
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"@executable_path/../Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 11.5;
+				MARKETING_VERSION = 0.1.0;
+				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
+				PRODUCT_BUNDLE_IDENTIFIER = com.bear.BearTools;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INSTALL_MODULE = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+				XROS_DEPLOYMENT_TARGET = 1.3;
+			};
+			name = Debug;
+		};
+		657B07CF30BE7195002B0D86 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALLOW_TARGET_PLATFORM_SPECIALIZATION = YES;
+				BUILD_LIBRARY_FOR_DISTRIBUTION = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DEVELOPMENT_TEAM = "";
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"@executable_path/../Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 11.5;
+				MARKETING_VERSION = 0.1.0;
+				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 gnu++20";
+				PRODUCT_BUNDLE_IDENTIFIER = com.bear.BearTools;
+				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INSTALL_MODULE = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				VERSIONING_SYSTEM = "apple-generic";
+				VERSION_INFO_PREFIX = "";
+				XROS_DEPLOYMENT_TARGET = 1.3;
+			};
+			name = Release;
+		};
+		657B07D130BE7195002B0D86 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALLOW_TARGET_PLATFORM_SPECIALIZATION = YES;
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				MACOSX_DEPLOYMENT_TARGET = 11.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bear.BearToolsTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BearToolsDemo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BearToolsDemo";
+				XROS_DEPLOYMENT_TARGET = 1.3;
+			};
+			name = Debug;
+		};
+		657B07D230BE7195002B0D86 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALLOW_TARGET_PLATFORM_SPECIALIZATION = YES;
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				MACOSX_DEPLOYMENT_TARGET = 11.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bear.BearToolsTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = auto;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BearToolsDemo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BearToolsDemo";
+				XROS_DEPLOYMENT_TARGET = 1.3;
+			};
+			name = Release;
+		};
 		65B744B32F73820400D283DC /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -246,9 +614,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = S8355PYJ5H;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -264,13 +632,14 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 18;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 18;
+				MACOSX_DEPLOYMENT_TARGET = 11.5;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.bear.tools;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bear.demo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -281,7 +650,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
-				XROS_DEPLOYMENT_TARGET = 18;
+				XROS_DEPLOYMENT_TARGET = 1.3;
 			};
 			name = Debug;
 		};
@@ -290,9 +659,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = S8355PYJ5H;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -308,13 +677,14 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 18;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 18;
+				MACOSX_DEPLOYMENT_TARGET = 11.5;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.bear.tools;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bear.demo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -325,13 +695,31 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,7";
-				XROS_DEPLOYMENT_TARGET = 18;
+				XROS_DEPLOYMENT_TARGET = 1.3;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		657B07CD30BE7195002B0D86 /* Build configuration list for PBXNativeTarget "BearTools" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				657B07CE30BE7195002B0D86 /* Debug */,
+				657B07CF30BE7195002B0D86 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		657B07D030BE7195002B0D86 /* Build configuration list for PBXNativeTarget "BearToolsTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				657B07D130BE7195002B0D86 /* Debug */,
+				657B07D230BE7195002B0D86 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		65B744A52F73820300D283DC /* Build configuration list for PBXProject "BearTools" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -341,7 +729,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		65B744B52F73820400D283DC /* Build configuration list for PBXNativeTarget "BearTools" */ = {
+		65B744B52F73820400D283DC /* Build configuration list for PBXNativeTarget "BearToolsDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				65B744B62F73820400D283DC /* Debug */,
