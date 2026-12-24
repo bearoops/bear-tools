@@ -1,5 +1,5 @@
 import Foundation
-import UIKit
+import QuartzCore
 
 public class RunLoopMonitor: NSObject {
     

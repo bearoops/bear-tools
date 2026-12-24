@@ -7,6 +7,7 @@
 
 #import "BTGlobalTools.h"
 #import <mach/mach.h>
+#import <CoreGraphics/CoreGraphics.h>
 
 bool BTLogEnabled = false;
 

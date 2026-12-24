@@ -64,6 +64,16 @@ public class ToolsConfig: NSObject {
         return _machineMap[machine] ?? ""
     }
     
+    public static func debugPrint(_ items: Any...,
+                                  separator: String = " ",
+                                  terminator: String = "\n") {
+        if ToolsConfig.shared.environment != .prod {
+            print(items,
+                  separator: separator,
+                  terminator: terminator)
+        }
+    }
+
 }
 
 /**
@@ -86,6 +96,20 @@ public enum LanguageType: Int {
         case .zh_HK: return "zh_HK"
         case .zh_CN: return "zh_CN"
         case .en_US: return "en_US"
+        }
+    }
+}
+
+public enum OptionalBool: String, CaseIterable, Identifiable {
+    case empty, yes, no
+    
+    public var id: String { rawValue }
+    
+    public var number: NSNumber? {
+        switch self {
+        case .yes: return NSNumber(value: true)
+        case .no: return NSNumber(value: false)
+        default: return nil
         }
     }
 }

@@ -7,9 +7,20 @@
 
 import UIKit
 import CoreLocation
+import BearTools
 
 @objc(BTObjcWrapper) @objcMembers
 public class ObjcWrapper: NSObject {
+    
+    public static func dismissKeyboard() {
+        let sel = #selector(UIResponder.resignFirstResponder)
+        UIApplication.shared.sendAction(sel, to: nil, from: nil, for: nil)
+    }
+    
+    public static func pushView(controller: UIViewController) {
+        let navCtl = UIApplication.shared.bear.visiableController?.navigationController
+        navCtl?.pushViewController(controller, animated: true)
+    }
     
     public static func color(hex: UInt32, alpha: CGFloat = 1) -> UIColor {
         UIColor.bear.color(hex: hex, alpha: alpha)

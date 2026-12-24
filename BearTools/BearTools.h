@@ -10,14 +10,10 @@
 
 #define kBearToolsVersionString @"0.1.0"
 
-#if __has_include(<BearTools/BTAntiCaptureView.h>)
-#import <BearTools/BTAntiCaptureView.h>
+#if __has_include(<BearTools/BTGlobalTools.h>)
 #import <BearTools/BTGlobalTools.h>
-#import <BearTools/BTHandwriteView.h>
 #else
-#import "BTAntiCaptureView.h"
 #import "BTGlobalTools.h"
-#import "BTHandwriteView.h"
 #endif
 
 #endif /* BearTools_h */

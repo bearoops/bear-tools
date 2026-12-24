@@ -5,7 +5,7 @@
 //  Created by 小熊 on 2025/9/30.
 //
 
-import Foundation
+import BearTools
 import PhotosUI
 import CoreServices
 

@@ -7,7 +7,6 @@
 
 import Foundation
 import UniformTypeIdentifiers
-import MobileCoreServices
 
 /// MIME 类型结构体
 public struct MIME: Hashable, Sendable {
