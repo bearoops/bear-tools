@@ -94,6 +94,21 @@ RunLoopMonitor.shared.start { stackTrace, duration in
 // 需要时 RunLoopMonitor.shared.stop()
 ```
 
+### 网络监控
+
+```swift
+let monitor = NetworkMonitor()
+monitor.networkType
+    .receive(on: DispatchQueue.main)
+    .sink { type in
+        print("当前网络接口: \(type)")
+    }
+    .store(in: &cancellables)
+// 需要时 monitor.stopMonitoring()
+```
+
+`BearToolsDemo` 首页即为网络监控示例页（iOS / macOS）：展示当前网络接口类型、监控状态与变化记录，支持重新开始监控。
+
 ## 测试
 
 使用 Swift Testing，覆盖 `MIME`、`MmapFile`、`QRCodeParser`（43 个用例）。由于本库依赖 UIKit，只支持 iOS 模拟器运行测试，需在 Xcode 工程中执行：
