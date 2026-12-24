@@ -10,6 +10,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// 由 ToolsConfig.setup(environment:) 同步：非 prod 环境为 YES
+FOUNDATION_EXPORT bool BTLogEnabled;
 FOUNDATION_EXPORT void BTLog(NSString *format, ...) NS_FORMAT_FUNCTION(1,2) NS_NO_TAIL_CALL;
 
 // 主线程调用会直接执行，其它线程调用会派发到主线程。

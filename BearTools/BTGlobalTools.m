@@ -7,11 +7,11 @@
 
 #import "BTGlobalTools.h"
 #import <mach/mach.h>
-#import <BearTools-Swift.h>
+
+bool BTLogEnabled = false;
 
 void BTLog(NSString *format, ...) {
-    BTEnvironment env = BTToolsConfig.shared.environment;
-    if (env == BTEnvironmentProd) {
+    if (!BTLogEnabled) {
         return;
     }
     va_list args;

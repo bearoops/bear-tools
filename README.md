@@ -8,7 +8,15 @@
 
 ## 集成
 
-用 Xcode 打开 `BearTools.xcodeproj`，将 `BearTools` target 作为框架依赖添加到宿主工程；Objective-C 侧可 `#import <BearTools/BearTools.h>`，Swift 侧 `import BearTools`。
+**Swift Package Manager**（推荐）：在 Xcode 中 `File → Add Package Dependencies`，添加 `https://github.com/bearoops/bear-tools.git`，选择 `BearTools` 产品；或在 `Package.swift` 中声明：
+
+```swift
+.package(url: "https://github.com/bearoops/bear-tools.git", from: "0.1.0")
+```
+
+**Xcode 工程**：打开 `BearTools.xcodeproj`，将 `BearTools` target 作为框架依赖添加到宿主工程；Objective-C 侧可 `#import <BearTools/BearTools.h>`，Swift 侧 `import BearTools`。
+
+两种集成方式下 Swift 侧均为 `import BearTools`；SwiftPM 下 ObjC 部分作为独立的 `BearToolsObjC` 模块编译并随 `BearTools` 产品一同导出。
 
 Swift 扩展统一挂在 `.bear` 命名空间下（遵循 `BearToolsCompatible`），避免直接给系统类添加裸方法造成命名冲突；少量不宜包装的扩展（如 `UISegmentedControl.selectedTitle`、`UITableView.dequeueOrCreateCell`）直接写在 `Extension.swift`。
 
@@ -88,7 +96,7 @@ RunLoopMonitor.shared.start { stackTrace, duration in
 
 ## 测试
 
-使用 Swift Testing，覆盖 `MIME`、`MmapFile`、`QRCodeParser`：
+使用 Swift Testing，覆盖 `MIME`、`MmapFile`、`QRCodeParser`（43 个用例）。由于本库依赖 UIKit，只支持 iOS 模拟器运行测试，需在 Xcode 工程中执行：
 
 ```bash
 xcodebuild test \
@@ -98,10 +106,13 @@ xcodebuild test \
   -only-testing:BearToolsTests
 ```
 
+SwiftPM 侧可用 `swift build --triple arm64-apple-ios15.0-simulator --sdk $(xcrun --sdk iphonesimulator --show-sdk-path)` 验证编译（macOS 宿主上 `swift test` 无法直接执行 iOS 测试包）。
+
 ## 目录结构
 
 ```
 bear-tools/
+├── Package.swift            # SwiftPM 清单（BearToolsObjC + BearTools + BearToolsTests）
 ├── BearTools.xcodeproj      # 工程文件（含 BearTools / BearToolsDemo / BearToolsTests）
 ├── BearTools/               # 框架源码（Swift + ObjC + AppleDeviceMachines.json）
 ├── BearToolsDemo/           # SwiftUI 示例宿主 App

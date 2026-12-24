@@ -6,6 +6,9 @@
 //
 
 import Foundation
+#if canImport(BearToolsObjC)
+import BearToolsObjC
+#endif
 
 @objc(BTEnvironment)
 public enum Environment: Int {
@@ -24,6 +27,7 @@ public class ToolsConfig: NSObject {
         guard !isSetup else { return }
         isSetup = true
         self.environment = environment
+        BTLogEnabled = environment != .prod
     }
     
     private var _machine = ""
@@ -44,7 +48,11 @@ public class ToolsConfig: NSObject {
         guard _machineMap.isEmpty else {
             return _machineMap[machine] ?? ""
         }
+        #if SWIFT_PACKAGE
+        let bundle = Bundle.module
+        #else
         let bundle = Bundle(for: ToolsConfig.self)
+        #endif
         let url = bundle.url(
             forResource: "AppleDeviceMachines",
             withExtension: "json"
