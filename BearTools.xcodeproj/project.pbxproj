@@ -72,6 +72,7 @@
 				BTHandwriteView.h,
 				BTHandwriteView.m,
 				BTTools.swift,
+				Extension.swift,
 				FilePicker.swift,
 				MemoryMonitor.swift,
 				MIME.swift,

@@ -19,10 +19,10 @@ public struct BearToolsWrapper<Base> {
 
 public protocol BearToolsCompatible {}
 extension BearToolsCompatible {
-    public var bt: BearToolsWrapper<Self> {
+    public var bear: BearToolsWrapper<Self> {
         BearToolsWrapper(self)
     }
-    public static var bt: BearToolsWrapper<Self>.Type {
+    public static var bear: BearToolsWrapper<Self>.Type {
         BearToolsWrapper<Self>.self
     }
 }
@@ -35,15 +35,6 @@ public enum ImageErr: Error {
     case finalizeFailed
 }
 
-extension UISegmentedControl: BearToolsCompatible {}
-extension BearToolsWrapper where Base: UISegmentedControl {
-    
-    public var selectedTitle: String {
-        base.titleForSegment(at: base.selectedSegmentIndex) ?? ""
-    }
-    
-}
-
 extension DispatchQueue: BearToolsCompatible {}
 extension BearToolsWrapper where Base: DispatchQueue {
     
@@ -53,22 +44,6 @@ extension BearToolsWrapper where Base: DispatchQueue {
         } else {
             base.async(execute: work)
         }
-    }
-    
-}
-
-extension UITableView: BearToolsCompatible {}
-extension BearToolsWrapper where Base: UITableView {
-    
-    public func dequeueOrCreateCell<Cell>(
-        style: UITableViewCell.CellStyle = .default,
-        identifier: String
-    ) -> Cell where Cell: UITableViewCell {
-        let cell = base.dequeueReusableCell(withIdentifier: identifier)
-        if let cell = cell as? Cell {
-            return cell
-        }
-        return Cell(style: .default, reuseIdentifier: identifier)
     }
     
 }
@@ -121,12 +96,12 @@ extension BearToolsWrapper where Base: UIApplication {
     }
     
     public var keyWindow: UIWindow? {
-        if let window = activeWindowScene?.bt.keyWindow {
+        if let window = activeWindowScene?.bear.keyWindow {
             return window
         }
         for scene in base.connectedScenes {
             if let windowScene = scene as? UIWindowScene,
-                let window = windowScene.bt.keyWindow {
+                let window = windowScene.bear.keyWindow {
                 return window
             }
         }
@@ -285,7 +260,7 @@ extension BearToolsWrapper where Base: UIImage {
         let cgImage: CGImage
         if let pixel,
            let data = base.jpegData(compressionQuality: 1) {
-            cgImage = try data.bt.downsampleImage(max: pixel)
+            cgImage = try data.bear.downsampleImage(max: pixel)
         } else {
             cgImage = try toCGImage()
         }
@@ -293,7 +268,7 @@ extension BearToolsWrapper where Base: UIImage {
         var data = Data()
         var smb: Float = 0
         repeat {
-            data = try cgImage.bt.compress(quality: quality, type: type)
+            data = try cgImage.bear.compress(quality: quality, type: type)
             smb = Float(data.count) / 1024 / 1024
             //            print(String(format: "quality: %.2f, data: %.2f", quality, smb))
             quality -= 0.1
@@ -671,7 +646,7 @@ extension BearToolsWrapper where Base == URLComponents {
         guard let patternItems = pattern.queryItems else {
             return true
         }
-        let targetMap = base.bt.queryDict()
+        let targetMap = base.bear.queryDict()
         for patternItem in patternItems { // 只处理匹配URL有的参数
             if patternItem.name.isEmpty {
                 continue // 没有key的参数会被忽略

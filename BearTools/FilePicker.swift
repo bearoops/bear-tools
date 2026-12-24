@@ -36,7 +36,7 @@ public class FilePicker: NSObject, UIAdaptivePresentationControllerDelegate {
             let pickerCtr = PHPickerViewController(configuration: config)
             pickerCtr.delegate = self
             pickerCtr.presentationController?.delegate = self
-            UIApplication.shared.bt.present(pickerCtr, animated: true)
+            UIApplication.shared.bear.present(pickerCtr, animated: true)
         } else {
             let pickerCtr = UIImagePickerController()
             pickerCtr.sourceType = .photoLibrary
@@ -44,7 +44,7 @@ public class FilePicker: NSObject, UIAdaptivePresentationControllerDelegate {
                 pickerCtr.mediaTypes = types.map { $0.contentType }
             }
             pickerCtr.delegate = self
-            UIApplication.shared.bt.present(pickerCtr, animated: true)
+            UIApplication.shared.bear.present(pickerCtr, animated: true)
         }
         return try await withCheckedThrowingContinuation { cont in
             self.checkedContnts[.album] = cont
@@ -56,7 +56,7 @@ public class FilePicker: NSObject, UIAdaptivePresentationControllerDelegate {
         pickerCtr.sourceType = .camera
         pickerCtr.delegate = self
         pickerCtr.presentationController?.delegate = self
-        UIApplication.shared.bt.present(pickerCtr, animated: true)
+        UIApplication.shared.bear.present(pickerCtr, animated: true)
         return try await withCheckedThrowingContinuation { cont in
             self.checkedContnts[.camera] = cont
         } as! UIImage
@@ -82,7 +82,7 @@ public class FilePicker: NSObject, UIAdaptivePresentationControllerDelegate {
         pickerCtr.delegate = self
         pickerCtr.presentationController?.delegate = self
         pickerCtr.allowsMultipleSelection = multiselect
-        UIApplication.shared.bt.present(pickerCtr, animated: true)
+        UIApplication.shared.bear.present(pickerCtr, animated: true)
         return try await withCheckedThrowingContinuation { cont in
             self.checkedContnts[.file] = cont
         } as! [Result]
@@ -158,7 +158,7 @@ extension FilePicker: PHPickerViewControllerDelegate, UIDocumentPickerDelegate,
                 toUrl.appendPathComponent(url.lastPathComponent)
                 var mime = MIME.any
                 do {
-                    try FileManager.default.bt.copyItem(at: url, to: toUrl)
+                    try FileManager.default.bear.copyItem(at: url, to: toUrl)
                     let rvs = try url.resourceValues(forKeys: [.typeIdentifierKey])
                     if let uti = rvs.typeIdentifier,
                         let mm = MIME.mime(from: [uti]) {

@@ -44,14 +44,14 @@ class NetworkViewModel: ObservableObject {
                 networkQuality = "高速网络 (4G)"
             case .g5:
                 networkQuality = "超高速网络 (5G)"
-            case .unknown:
+            default:
                 networkQuality = "未知网络质量"
             }
         case .wifi:
             networkQuality = "Wi-Fi 网络"
         case .unavailable:
             networkQuality = "无网络"
-        case .unknown:
+        default:
             networkQuality = "网络状态未知"
         }
     }
@@ -158,7 +158,7 @@ struct NetworkStatusView: View {
             case .g5:
                 Text("• 可观看4K超高清视频")
                 Text("• 支持高速文件传输和实时游戏")
-            case .unknown:
+            default:
                 Text("• 网络状态未知，请检查网络连接")
             }
         }

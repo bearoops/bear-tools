@@ -12,15 +12,15 @@ import CoreLocation
 public class ObjcWrapper: NSObject {
     
     public static func color(hex: UInt32, alpha: CGFloat = 1) -> UIColor {
-        UIColor.bt.color(hex: hex, alpha: alpha)
+        UIColor.bear.color(hex: hex, alpha: alpha)
     }
     
     public static func color(hexStr: String, alpha: CGFloat = 1,
                              placeholder: UIColor = .white) -> UIColor {
-        UIColor.bt.color(hexStr: hexStr, alpha: alpha, placeholder: placeholder)
+        UIColor.bear.color(hexStr: hexStr, alpha: alpha, placeholder: placeholder)
     }
     public static func color(hexStr: String) -> UIColor {
-        UIColor.bt.color(hexStr: hexStr, alpha: 1)
+        UIColor.bear.color(hexStr: hexStr, alpha: 1)
     }
 
     public static func viewFromNib(type: UIView.Type) -> AnyObject? {
@@ -34,7 +34,7 @@ public class ObjcWrapper: NSObject {
         bundle: Bundle = .main,
         owner: Any? = nil
     ) -> AnyObject? {
-//        type.bt.viewFromNib(bundle: bundle, owner: owner)
+//        type.bear.viewFromNib(bundle: bundle, owner: owner)
         let name = NSStringFromClass(type)
         let components = name.components(separatedBy: ".")
         if let nn = components.last { // Swift有命名空间
@@ -49,27 +49,27 @@ public class ObjcWrapper: NSObject {
         _ components: URLComponents,
         confirmsTo pattern: URLComponents
     ) -> Bool {
-        components.bt.queryConfirms(to: pattern)
+        components.bear.queryConfirms(to: pattern)
     }
     
     public static func components(urlString: String) -> URLComponents? {
-        URLComponents.bt.components(urlString: urlString)
+        URLComponents.bear.components(urlString: urlString)
     }
     
     public static func orientationMask() -> UIInterfaceOrientationMask {
-        UIDevice.current.bt.orientationMask()
+        UIDevice.current.bear.orientationMask()
     }
     
     public static func setOrientation(mask: UIInterfaceOrientationMask) {
-        UIDevice.current.bt.setOrientation(mask: mask)
+        UIDevice.current.bear.setOrientation(mask: mask)
     }
     
     public static var window: UIWindow? {
-        UIApplication.shared.bt.window
+        UIApplication.shared.bear.window
     }
     
     public static func fileSizeOfItem(at path: String) -> UInt {
-        let vaule = FileManager.default.bt.valueOfItem(at: path, key: .size)
+        let vaule = FileManager.default.bear.valueOfItem(at: path, key: .size)
         return vaule as? UInt ?? 0
     }
     
@@ -78,11 +78,11 @@ public class ObjcWrapper: NSObject {
         style: UITableViewCell.CellStyle = .default,
         identifier: String
     ) -> UITableViewCell {
-        tableView.bt.dequeueOrCreateCell(style: style, identifier: identifier)
+        tableView.dequeueOrCreateCell(style: style, identifier: identifier)
     }
     
     public static func image(base64: String) -> UIImage? {
-        UIImage.bt.image(base64: base64)
+        UIImage.bear.image(base64: base64)
     }
 
 }
