@@ -6,6 +6,7 @@
 //
 
 #import "BTHandwriteView.h"
+#import "BTGlobalTools.h"
 #import <PencilKit/PencilKit.h>
 
 @interface BTHandwriteView ()

@@ -62,9 +62,12 @@
 			membershipExceptions = (
 				AppleDeviceMachines.json,
 				BaseModel.swift,
+				BearTools.h,
 				BearToolsWrapper.swift,
 				BTAntiCaptureView.h,
 				BTAntiCaptureView.m,
+				BTGlobalTools.h,
+				BTGlobalTools.m,
 				BTHandwriteView.h,
 				BTHandwriteView.m,
 				BTTools.swift,
@@ -76,6 +79,12 @@
 				RunLoopMonitor.swift,
 				StackTraceHelper.swift,
 				ToolsConfig.swift,
+			);
+			publicHeaders = (
+				BearTools.h,
+				BTAntiCaptureView.h,
+				BTGlobalTools.h,
+				BTHandwriteView.h,
 			);
 			target = 657B07B730BE7195002B0D86 /* BearTools */;
 		};
