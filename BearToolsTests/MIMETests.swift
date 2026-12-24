@@ -131,7 +131,7 @@ struct MIMETests {
 
     @Test func extensionMapping() {
         #expect(MIME(ext: "jpg") == MIME.jpeg)
-        #expect(MIME(ext: "JPG") == nil) // 映射表区分大小写
+        #expect(MIME(ext: "JPG") == MIME.jpeg) // 扩展名大小写不敏感
         #expect(MIME(ext: "unknown") == nil)
         #expect(MIME.jpeg.toExt() == "jpeg")
         #expect(MIME.plainText.toExt() == "txt")

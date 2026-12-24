@@ -78,6 +78,7 @@
 				MmapFile.swift,
 				NetworkMonitor.swift,
 				ObjcWrapper.swift,
+				QRCodeParser.swift,
 				RunLoopMonitor.swift,
 				StackTraceHelper.swift,
 				ToolsConfig.swift,

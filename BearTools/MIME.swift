@@ -290,7 +290,7 @@ extension MIME {
     ]
     
     init?(ext: String) {
-        if let mime = MIME.extToMimeMap[ext] {
+        if let mime = MIME.extToMimeMap[ext.lowercased()] {
             self = mime
         } else {
             return nil
