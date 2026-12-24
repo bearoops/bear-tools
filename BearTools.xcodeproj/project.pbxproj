@@ -61,11 +61,12 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				AppleDeviceMachines.json,
-				BaseModel.swift,
 				BearTools.h,
 				BearToolsWrapper.swift,
 				BTAntiCaptureView.h,
 				BTAntiCaptureView.m,
+				BTBaseModel.h,
+				BTBaseModel.m,
 				BTGlobalTools.h,
 				BTGlobalTools.m,
 				BTHandwriteView.h,
@@ -74,6 +75,7 @@
 				FilePicker.swift,
 				MemoryMonitor.swift,
 				MIME.swift,
+				MmapFile.swift,
 				NetworkMonitor.swift,
 				ObjcWrapper.swift,
 				RunLoopMonitor.swift,
@@ -204,6 +206,9 @@
 			dependencies = (
 				657B07C330BE7195002B0D86 /* PBXTargetDependency */,
 				657B07C530BE7195002B0D86 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				657B07A330BE6FF2002B0D86 /* BearToolsTests */,
 			);
 			name = BearToolsTests;
 			packageProductDependencies = (

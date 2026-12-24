@@ -171,33 +171,18 @@ extension MIME {
 extension MIME {
     
     public var uti: String? {
-        let cfMime = contentType as CFString
-        guard let cfUti = UTTypeCreatePreferredIdentifierForTag(
-            kUTTagClassMIMEType,
-            cfMime,
-            nil
-        ) else {
-            return nil
-        }
-        return cfUti.takeRetainedValue() as String
+        utType?.identifier
     }
 
     public static func mime(from utis: [String]) -> MIME? {
         for uti in utis {
-            let cfUti = uti as CFString
-            guard let cfMime = UTTypeCopyPreferredTagWithClass(
-                cfUti,
-                kUTTagClassMIMEType
-            ) else {
-                continue
+            if let type = UTType(uti) {
+                return MIME(utType: type)
             }
-            let mimeStr = cfMime.takeRetainedValue() as String
-            return MIME(mimeStr)
         }
         return nil
     }
     
-    @available(iOS 14.0, *)
     public var utType: UTType? {
         switch type {
         case "*":
@@ -207,13 +192,11 @@ extension MIME {
         }
     }
     
-    @available(iOS 14.0, *)
     public init?(utType: UTType) {
-        guard let MIME = utType.preferredMIMEType else { return nil }
-        self.init(MIME)
+        guard let mime = utType.preferredMIMEType else { return nil }
+        self.init(mime)
     }
     
-    @available(iOS 14.0, *)
     public func conforms(to utType: UTType) -> Bool {
         guard let selfUTType = self.utType else { return false }
         return selfUTType.conforms(to: utType)
