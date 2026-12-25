@@ -48,17 +48,18 @@ final class NetworkMonitorViewModel: ObservableObject {
     @Published private(set) var records: [ChangeRecord] = []
     @Published private(set) var isMonitoring = false
 
-    private let monitor = NWPathMonitor()
+    private var monitor: NWPathMonitor?
+    private var hasReceivedInitialPath = false
 
-    init() {
-        monitor.pathUpdateHandler = { [weak self] path in
-            self?.handleUpdate(path: path)
-        }
-    }
-    
     func handleUpdate(path: NWPath) {
-        let oldType = networkType
         let newType = path.bear.interfaceType
+        guard hasReceivedInitialPath else {
+            // 首次回调只同步当前状态，不算一次「变化」
+            hasReceivedInitialPath = true
+            networkType = newType
+            return
+        }
+        let oldType = networkType
         if oldType != newType {
             networkType = newType
             records.insert(
@@ -69,13 +70,27 @@ final class NetworkMonitorViewModel: ObservableObject {
     }
     
     func stopMonitoring() {
-        monitor.cancel()
+        // NWPathMonitor cancel 后不可复用，必须丢弃并在下次启动时重建
+        monitor?.cancel()
+        monitor = nil
+        hasReceivedInitialPath = false
         isMonitoring = false
     }
 
     func startMonitoring() {
+        stopMonitoring()
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
+            self?.handleUpdate(path: path)
+        }
         monitor.start(queue: .main)
+        self.monitor = monitor
         isMonitoring = true
+    }
+
+    func restartMonitoring() {
+        records.removeAll()
+        startMonitoring()
     }
 }
 
@@ -126,7 +141,7 @@ struct NetworkMonitorView: View {
             .padding(.vertical, 6)
 
             Button {
-                viewModel.startMonitoring()
+                viewModel.restartMonitoring()
             } label: {
                 Label("重新开始监控", systemImage: "arrow.clockwise")
             }
@@ -134,7 +149,7 @@ struct NetworkMonitorView: View {
         } header: {
             Text("当前网络接口")
         } footer: {
-            Text("NetworkMonitor 基于 NWPathMonitor，监听网络路径变化并发布当前接口类型；重新开始会清空变化记录。")
+            Text("基于 NWPathMonitor 监听网络路径变化；重新开始会清空变化记录。")
         }
     }
     
@@ -186,7 +201,7 @@ struct NetworkMonitorView: View {
         } header: {
             Text("平台说明")
         } footer: {
-            Text("示例代码位于 BearToolsDemo/NetworkMonitorView.swift，依赖 BearTools 的 NetworkMonitor。")
+            Text("示例代码位于 BearToolsDemo/NetworkMonitorView.swift，接口类型判断依赖 BearTools 的 NWPath.bear.interfaceType。")
         }
     }
 }
