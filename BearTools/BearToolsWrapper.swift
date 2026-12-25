@@ -8,6 +8,7 @@
 import CoreServices
 import Security
 import UniformTypeIdentifiers
+import Network
 
 public struct BearToolsWrapper<Base> {
     public let base: Base
@@ -393,6 +394,22 @@ extension BearToolsWrapper where Base: HTTPURLResponse {
             return true
         }
         return false
+    }
+    
+}
+
+extension NWPath: BearToolsCompatible {}
+extension BearToolsWrapper where Base == NWPath {
+    
+    public var interfaceType: NWInterface.InterfaceType {
+        if base.usesInterfaceType(.wifi) {
+            return .wifi
+        } else if base.usesInterfaceType(.cellular) {
+            return .cellular
+        } else if base.usesInterfaceType(.wiredEthernet) {
+            return .wiredEthernet
+        }
+        return .other
     }
     
 }
