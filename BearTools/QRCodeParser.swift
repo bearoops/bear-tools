@@ -48,8 +48,8 @@ public struct QRCodeParser {
     }
     
     // 读取字符个数
-    mutating func dataCount(mode: UInt64) throws -> UInt64 {
-        try readValueByBits(count: countOfDataCount(mode: mode))
+    mutating func readCharCount(mode: UInt64) throws -> UInt64 {
+        try readValueByBits(count: bitCountOfCharCount(mode: mode))
     }
     
     // MARK: - Public
@@ -61,13 +61,13 @@ public struct QRCodeParser {
             case 0: // 终止符
                 return result
             case 1: // Numeric
-                let count = try dataCount(mode: mode)
+                let count = try readCharCount(mode: mode)
                 try decodeNumeric(count: Int(count))
             case 2: // Alphanumeric
-                let count = try dataCount(mode: mode)
+                let count = try readCharCount(mode: mode)
                 try decodeAlphanumeric(count: Int(count))
             case 4: // Byte
-                let count = try dataCount( mode: mode)
+                let count = try readCharCount(mode: mode)
                 guard count <= UInt64(remaining / 8) else {
                     throw Error.insufficientBits
                 }
@@ -75,7 +75,7 @@ public struct QRCodeParser {
                     result.append(UInt8(try readValueByBits(count: 8)))
                 }
             case 8: // Kanji
-                let count = try dataCount(mode: mode)
+                let count = try readCharCount(mode: mode)
                 try decodeKanji(count: Int(count))
             case 7: // ECI：8 / 16 / 24 bit 字符集标识，跳过（Byte 模式仍返回原始字节）
                 let first = try readValueByBits(count: 1)
@@ -99,8 +99,12 @@ public struct QRCodeParser {
         return result
     }
     
-    // 字符计数指示符位数随版本分档（ISO/IEC 18004 Table 3）
-    public func countOfDataCount(mode: UInt64) throws -> Int {
+    /**
+     字符计数指示符位数
+     
+     随版本分档（ISO/IEC 18004 Table 3）
+     */
+    public func bitCountOfCharCount(mode: UInt64) throws -> Int {
         let group: Int
         switch version {
         case 1...9: group = 0

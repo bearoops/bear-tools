@@ -9,7 +9,15 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        NetworkMonitorView()
+        TabView {
+            NetworkMonitorView()
+                .tabItem {
+                    Label("网络监控", systemImage: "wifi")
+                }
+            QRCodeScanView()
+                .tabItem {
+                    Label("扫码示例", systemImage: "qrcode.viewfinder")
+                }
+        }
     }
 }
-
