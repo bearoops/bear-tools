@@ -76,7 +76,8 @@ let image = try await results.first?.loadImage()
 系统 `CIQRCodeDescriptor` 的 `errorCorrectedPayload` 已完成去交织，可直接按 ISO/IEC 18004 比特流解析；Byte 模式保留原始字节，便于按 GBK / GB18030 / UTF-8 重新解码：
 
 ```swift
-let data = try descriptor.bear.parseResult()
+var parser = try QRCodeParser(descriptor: descriptor)
+let data = try parser.parseResult()
 let text = String(data: data, encoding: .utf8)
     ?? String(data: data, encoding: String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(
         CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)
