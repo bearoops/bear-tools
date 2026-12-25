@@ -161,7 +161,7 @@ extension BearToolsWrapper where Base: UIImage {
         if let cgImage {
             return cgImage
         }
-        throw ImageErr.noImage
+        throw BearImageErr.noImage
     }
     
     public static func image(base64: String) -> UIImage? {
@@ -209,7 +209,7 @@ extension BearToolsWrapper where Base: CGImage {
         let data = NSMutableData()
         let typeStr = type.identifier as CFString
         guard let destination = CGImageDestinationCreateWithData(data, typeStr, 1, nil) else {
-            throw ImageErr.destinationFailed
+            throw BearImageErr.destinationFailed
         }
         let options: [CFString: Any] = [
             kCGImageDestinationLossyCompressionQuality: quality,
@@ -217,7 +217,7 @@ extension BearToolsWrapper where Base: CGImage {
         ]
         CGImageDestinationAddImage(destination, base, options as CFDictionary)
         guard CGImageDestinationFinalize(destination) else {
-            throw ImageErr.finalizeFailed
+            throw BearImageErr.finalizeFailed
         }
 //        let interval = Date().timeIntervalSince(date)
 //        print("interval: \(interval) - quality")
@@ -252,7 +252,7 @@ extension BearToolsWrapper where Base == Data {
     public func downsampleImage(max pixel: Int) throws -> CGImage {
 //        let date = Date()
         guard let source = CGImageSourceCreateWithData(base as CFData, nil) else {
-            throw ImageErr.sourceFailed
+            throw BearImageErr.sourceFailed
         }
         // 设置降采样选项
         let options: [CFString: Any] = [
@@ -262,7 +262,7 @@ extension BearToolsWrapper where Base == Data {
         ]
         // 创建缩略图（真正的降采样）
         guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
-            throw ImageErr.thumbnailFailed
+            throw BearImageErr.thumbnailFailed
         }
 //        let interval = Date().timeIntervalSince(date)
 //        print("interval: \(interval) - pixel")

@@ -20,28 +20,18 @@ public enum QRCodeDecodeError: Error, Equatable {
 /// 从任意 bit 偏移按 MSB 优先读取任意长度比特。
 private struct QRBitReader {
     private let bytes: [UInt8]
-    private var bitOffset = 0
+    private var bitOffset: UInt = 0
 
     init(_ data: Data) {
         self.bytes = [UInt8](data)
     }
 
-    var remaining: Int {
-        bytes.count * 8 - bitOffset
+    var remaining: UInt {
+        UInt(bytes.count) * 8 - bitOffset
     }
 
     mutating func readBits(_ count: Int) throws -> UInt64 {
-        guard count >= 0, count <= 64, count <= remaining else {
-            throw QRCodeDecodeError.insufficientBits
-        }
-        var value: UInt64 = 0
-        for _ in 0..<count {
-            let byteIndex = bitOffset >> 3
-            let bitIndex = 7 - (bitOffset & 7)
-            value = (value << 1) | UInt64((bytes[byteIndex] >> bitIndex) & 1)
-            bitOffset += 1
-        }
-        return value
+        try bytes.bear.readBits(count: UInt(count), offset: &bitOffset)
     }
 }
 

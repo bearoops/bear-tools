@@ -27,7 +27,11 @@ extension BearToolsCompatible {
     }
 }
 
-public enum ImageErr: Error {
+public enum BearToolsError: Error {
+    case insufficientBits
+}
+
+public enum BearImageErr: Error {
     case noImage
     case sourceFailed
     case thumbnailFailed
@@ -410,6 +414,38 @@ extension BearToolsWrapper where Base == NWPath {
             return .wiredEthernet
         }
         return .other
+    }
+    
+}
+
+extension Array: BearToolsCompatible where Element == UInt8 {}
+extension BearToolsWrapper where Base == Array<UInt8> {
+    
+    /// 从当前 bit 偏移处按 MSB 优先读取 `count` 个比特，并返回其无符号整数值。
+    ///
+    /// 读取后 `bitOffset` 前进 `count` 位，可跨字节边界连续读取。
+    /// 例如字节为 `0b1011_0100`、`bitOffset = 0` 时：
+    /// `readBits(3)` 依次取最高 3 位 `1、0、1`，拼成 `0b101 = 5`。
+    ///
+    /// - Parameter count: 读取位数，合法范围 `0...64`（64 位可完整装入 `UInt64`）
+    /// - Throws: `BearToolsError.insufficientBits`：`count` 越界或剩余比特不足
+    /// - Returns: 读出的 `count` 位按高位在前拼成的值
+    public func readBits(count: UInt, offset: inout UInt) throws -> UInt64 {
+        let remaining = UInt(base.count) * 8 - offset
+        // 一次最多读 64 位（UInt64 位宽）；剩余位数不足时直接报错，避免读越界
+        guard count >= 0, count <= 64, count <= remaining else {
+            throw BearToolsError.insufficientBits
+        }
+        var value: UInt64 = 0
+        for _ in 0..<count {
+            // bitOffset 是全局比特下标：字节下标 = bitOffset / 8，字节内位下标（从 MSB 数）= bitOffset % 8
+            let byteIndex = Int(offset >> 3)
+            let bitIndex = 7 - (offset & 7)
+            // 取出该字节中目标位的值（0 或 1），拼到 value 的最低位：value 左移一位腾出低位
+            value = (value << 1) | UInt64((base[byteIndex] >> bitIndex) & 1)
+            offset += 1
+        }
+        return value
     }
     
 }
