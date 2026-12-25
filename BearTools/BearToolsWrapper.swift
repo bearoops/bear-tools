@@ -430,7 +430,7 @@ extension BearToolsWrapper where Base == Array<UInt8> {
     /// - Parameter count: 读取位数，合法范围 `0...64`（64 位可完整装入 `UInt64`）
     /// - Throws: `BearToolsError.insufficientBits`：`count` 越界或剩余比特不足
     /// - Returns: 读出的 `count` 位按高位在前拼成的值
-    public func readBits(count: UInt, offset: inout UInt) throws -> UInt64 {
+    public func readValueByBits(count: UInt, offset: inout UInt) throws -> UInt64 {
         let remaining = UInt(base.count) * 8 - offset
         // 一次最多读 64 位（UInt64 位宽）；剩余位数不足时直接报错，避免读越界
         guard count >= 0, count <= 64, count <= remaining else {

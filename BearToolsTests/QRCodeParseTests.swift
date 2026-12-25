@@ -63,7 +63,7 @@ struct QRCodeParseTests {
     @Test func numericInvalidGroupThrows() {
         // 单个数字用 4 bit 最大合法为 9 (1001)，1111 = 15 非法
         let bits = "0001 0000000001 1111 0000"
-        #expect(throws: QRCodeDecodeError.invalidNumericValue(15)) {
+        #expect(throws: QRCodeParser.Error.invalidNumericValue(15)) {
             try descriptor(bits).bear.parseResult()
         }
     }
@@ -156,7 +156,7 @@ struct QRCodeParseTests {
             maskPattern: 0,
             errorCorrectionLevel: .levelQ
         )!
-        #expect(throws: QRCodeDecodeError.emptyPayload) {
+        #expect(throws: QRCodeParser.Error.emptyPayload) {
             try d.bear.parseResult()
         }
     }
@@ -182,7 +182,7 @@ struct QRCodeParseTests {
             payload: makePayload("0100 00000001 01000001 0000"),
             version: 41
         )
-        #expect(throws: QRCodeDecodeError.invalidVersion(41)) {
+        #expect(throws: QRCodeParser.Error.invalidVersion(41)) {
             try d.bear.parseResult()
         }
     }
@@ -190,7 +190,7 @@ struct QRCodeParseTests {
     @Test func truncatedPayloadThrows() {
         // 声明 5 字节但只有 1 字节数据
         let bits = "0100 00000101 01000001"
-        #expect(throws: QRCodeDecodeError.insufficientBits) {
+        #expect(throws: QRCodeParser.Error.insufficientBits) {
             try descriptor(bits).bear.parseResult()
         }
     }
