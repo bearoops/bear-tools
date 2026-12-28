@@ -185,99 +185,6 @@ final class WebBridgeViewModel: ObservableObject {
 
 // MARK: - WKWebView 封装
 
-private let webBridgeHTML = """
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-  :root { color-scheme: light dark; }
-  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; padding: 14px; background: transparent; }
-  h2 { font-size: 14px; margin: 14px 0 8px; }
-  h2:first-child { margin-top: 0; }
-  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  button { font-size: 13px; padding: 9px 8px; border-radius: 8px; border: none; background: #0a84ff; color: #fff; }
-  button.secondary { background: #8e8e93; }
-  .output { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(142,142,147,0.15); font-family: ui-monospace, Menlo, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; min-height: 42px; }
-  .hint { font-size: 11px; opacity: 0.6; margin-top: 6px; }
-</style>
-</head>
-<body>
-<h2>WKScriptMessageHandlerWithReply（postMessage 返回 Promise）</h2>
-<div class="buttons">
-  <button onclick="callReply('sum')">求和 1 + 2</button>
-  <button onclick="callReply('delayed')">延迟 1 秒回复</button>
-  <button class="secondary" onclick="callReply('fail')">触发错误</button>
-</div>
-<div id="outputReply" class="output">点击按钮调用…</div>
-<div class="hint">window.webkit.messageHandlers.bridge.postMessage(payload) → Promise</div>
-
-<h2>WKScriptMessageHandler + callbackId（evaluateJavaScript 回调）</h2>
-<div class="buttons">
-  <button onclick="callLegacy('sum')">求和 1 + 2</button>
-  <button onclick="callLegacy('delayed')">延迟 1 秒回复</button>
-  <button class="secondary" onclick="callLegacy('fail')">触发错误</button>
-</div>
-<div id="outputLegacy" class="output">点击按钮调用…</div>
-<div class="hint">postMessage({ callbackId, ... }) → 原生 evaluateJavaScript 调 window.__legacyBridgeCallback</div>
-
-<script>
-const replyPayloads = {
-  sum: { action: 'sum', a: 1, b: 2 },
-  delayed: { action: 'delayed' },
-  fail: { action: 'fail' }
-};
-const outputReply = document.getElementById('outputReply');
-function callReply(name) {
-  outputReply.textContent = '调用中…';
-  window.webkit.messageHandlers.bridge.postMessage(replyPayloads[name])
-    .then(reply => {
-      outputReply.textContent = JSON.stringify(reply, null, 2);
-    })
-    .catch(err => {
-      outputReply.textContent = 'Error: ' + (err && err.message ? err.message : String(err));
-    });
-}
-
-const legacyPayloads = {
-  sum: { action: 'sum', a: 1, b: 2 },
-  delayed: { action: 'delayed' },
-  fail: { action: 'fail' }
-};
-const legacyCallbacks = {};
-let legacySeq = 0;
-window.__legacyBridgeCallback = function (callbackId, value, error) {
-  const cb = legacyCallbacks[callbackId];
-  if (!cb) return;
-  delete legacyCallbacks[callbackId];
-  if (error) {
-    cb.reject(new Error(error));
-  } else {
-    cb.resolve(value);
-  }
-};
-const outputLegacy = document.getElementById('outputLegacy');
-function callLegacy(name) {
-  outputLegacy.textContent = '调用中…';
-  const callbackId = 'cb_' + (++legacySeq);
-  const promise = new Promise((resolve, reject) => {
-    legacyCallbacks[callbackId] = { resolve, reject };
-  });
-  window.webkit.messageHandlers.legacyBridge.postMessage(Object.assign({ callbackId: callbackId }, legacyPayloads[name]));
-  promise
-    .then(value => {
-      outputLegacy.textContent = JSON.stringify(value, null, 2);
-    })
-    .catch(err => {
-      outputLegacy.textContent = 'Error: ' + (err && err.message ? err.message : String(err));
-    });
-}
-</script>
-</body>
-</html>
-"""
-
 private func makeWebView(
     replyHandler: WKScriptMessageHandlerWithReply,
     legacyHandler: LegacyBridgeHandler
@@ -287,9 +194,18 @@ private func makeWebView(
     configuration.userContentController.add(legacyHandler, contentWorld: .page, name: legacyBridgeName)
     let webView = WKWebView(frame: .zero, configuration: configuration)
     legacyHandler.webView = webView
-    webView.loadHTMLString(webBridgeHTML, baseURL: nil)
+    loadBridgePage(into: webView)
     webView.isInspectable = true
     return webView
+}
+
+/// 从 App Bundle 加载 BridgeView.html（同步文件夹会自动把它作为资源打包）
+private func loadBridgePage(into webView: WKWebView) {
+    guard let url = Bundle.main.url(forResource: "BridgeView", withExtension: "html") else {
+        webView.loadHTMLString("<html><body><p>缺少 BridgeView.html 资源</p></body></html>", baseURL: nil)
+        return
+    }
+    webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
 }
 
 private func removeBridgeHandlers(from webView: WKWebView) {
