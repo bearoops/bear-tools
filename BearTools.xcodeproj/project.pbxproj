@@ -42,6 +42,13 @@
 			remoteGlobalIDString = 657B07B730BE7195002B0D86;
 			remoteInfo = BearTools;
 		};
+		658B1DF730DD14120087B786 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 65B744A22F73820300D283DC /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 658B1DDA30DD11B40087B786;
+			remoteInfo = BearViews;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -296,6 +303,7 @@
 			);
 			dependencies = (
 				657B07CA30BE7195002B0D86 /* PBXTargetDependency */,
+				658B1DF830DD14120087B786 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				65B744AC2F73820300D283DC /* BearToolsDemo */,
@@ -437,6 +445,11 @@
 			isa = PBXTargetDependency;
 			target = 657B07B730BE7195002B0D86 /* BearTools */;
 			targetProxy = 658B1DF530DD14120087B786 /* PBXContainerItemProxy */;
+		};
+		658B1DF830DD14120087B786 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 658B1DDA30DD11B40087B786 /* BearViews */;
+			targetProxy = 658B1DF730DD14120087B786 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -830,6 +843,7 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "用于扫描二维码";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "用于从相册选取图片与视频并读取基本信息";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -843,6 +857,8 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				"OTHER_LDFLAGS[sdk=iphoneos*]" = ("$(inherited)", "-framework", "BearViews", );
+				"OTHER_LDFLAGS[sdk=iphonesimulator*]" = ("$(inherited)", "-framework", "BearViews", );
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bear.tools;
@@ -878,6 +894,7 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "用于扫描二维码";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "用于从相册选取图片与视频并读取基本信息";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -891,6 +908,8 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				"OTHER_LDFLAGS[sdk=iphoneos*]" = ("$(inherited)", "-framework", "BearViews", );
+				"OTHER_LDFLAGS[sdk=iphonesimulator*]" = ("$(inherited)", "-framework", "BearViews", );
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bear.tools;

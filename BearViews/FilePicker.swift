@@ -20,32 +20,22 @@ public class FilePicker: NSObject, UIAdaptivePresentationControllerDelegate {
         mime types: [MIME],
         limit count: Int = 1
     ) async throws -> [Result] {
-        if #available(iOS 14.0, *) {
-            var config = PHPickerConfiguration(photoLibrary: .shared())
-            config.selectionLimit = count
-            var pfs: Set<PHPickerFilter> = []
-            for type in types {
-                if type.isImage {
-                    pfs.insert(.images)
-                    pfs.insert(.livePhotos)
-                } else if type.isVideo {
-                    pfs.insert(.videos)
-                }
+        var config = PHPickerConfiguration(photoLibrary: .shared())
+        config.selectionLimit = count
+        var pfs: Set<PHPickerFilter> = []
+        for type in types {
+            if type.isImage {
+                pfs.insert(.images)
+                pfs.insert(.livePhotos)
+            } else if type.isVideo {
+                pfs.insert(.videos)
             }
-            config.filter = pfs.isEmpty ? nil : .any(of: Array(pfs))
-            let pickerCtr = PHPickerViewController(configuration: config)
-            pickerCtr.delegate = self
-            pickerCtr.presentationController?.delegate = self
-            UIApplication.shared.bear.present(pickerCtr, animated: true)
-        } else {
-            let pickerCtr = UIImagePickerController()
-            pickerCtr.sourceType = .photoLibrary
-            if !types.isEmpty {
-                pickerCtr.mediaTypes = types.map { $0.contentType }
-            }
-            pickerCtr.delegate = self
-            UIApplication.shared.bear.present(pickerCtr, animated: true)
         }
+        config.filter = pfs.isEmpty ? nil : .any(of: Array(pfs))
+        let pickerCtr = PHPickerViewController(configuration: config)
+        pickerCtr.delegate = self
+        pickerCtr.presentationController?.delegate = self
+        UIApplication.shared.bear.present(pickerCtr, animated: true)
         return try await withCheckedThrowingContinuation { cont in
             self.checkedContnts[.album] = cont
         } as! [Result]
@@ -71,15 +61,11 @@ public class FilePicker: NSObject, UIAdaptivePresentationControllerDelegate {
         multiselect: Bool = false
     ) async throws -> [Result] {
         let mts = types.isEmpty ? [.any] : types
-        let pickerCtr: UIDocumentPickerViewController
-        if #available(iOS 14.0, *) {
-            let utts = mts.compactMap { $0.utType }
-            pickerCtr = UIDocumentPickerViewController(forOpeningContentTypes: utts)
-        } else {
-            let utis = mts.compactMap { $0.uti }
-            pickerCtr = UIDocumentPickerViewController(documentTypes: utis, in: .import)
-        }
+        let pickerCtr = UIDocumentPickerViewController(
+            forOpeningContentTypes: mts.compactMap { $0.utType }
+        )
         pickerCtr.delegate = self
+        // 监听下滑页面取消
         pickerCtr.presentationController?.delegate = self
         pickerCtr.allowsMultipleSelection = multiselect
         UIApplication.shared.bear.present(pickerCtr, animated: true)
@@ -219,55 +205,34 @@ extension FilePicker: PHPickerViewControllerDelegate, UIDocumentPickerDelegate,
         }
     }
     
-    public func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
-        picker.dismiss(animated: true) {
-            let mode: Mode = picker.sourceType == .camera ? .camera : .album
-            guard let contnt = self.checkedContnts[mode],
-                  let _ = info[.mediaType] as? String else {
-                return
-            }
-            self.checkedContnts[mode] = nil
-            if let image = info[.originalImage] {
-                if mode == .camera {
-                    contnt.resume(returning: image)
-                } else {
-                    contnt.resume(returning: [])
-                }
-            } else {
-                contnt.resume(throwing: Err.cancel)
-            }
-        }
-    }
-    
-    public func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-        picker.dismiss(animated: true) {
-            let mode: Mode = picker.sourceType == .camera ? .camera : .album
-            guard let contnt = self.checkedContnts[mode] else {
-                return
-            }
-            contnt.resume(throwing: Err.cancel)
-            self.checkedContnts[mode] = nil
-        }
-    }
-    
 }
 
 extension FilePicker.Result {
-    
-    public func loadAssetSize() -> Int {
+
+    /// 读取选取结果的文件大小（字节）；失败返回 -1。
+    /// - 系统文件（documentPicker）：url 指向已复制到临时目录的文件，直接读取文件大小
+    /// - 相册资源（PHPicker）：通过 PHAssetResource 读取
+    public func loadAssetSize() -> Int? {
+        if let url = self.url {
+            if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize {
+                return size
+            }
+            let value = FileManager.default.bear.valueOfItem(at: url.path, key: .size)
+            return value as? Int
+        }
         guard let assetId = self.assetId else {
-            return -1
+            return nil
         }
         let assets = PHAsset.fetchAssets(withLocalIdentifiers: [assetId], options: nil)
         guard let asset = assets.firstObject else {
-            return -1
+            return nil
         }
         let resources = PHAssetResource.assetResources(for: asset)
         if let resource = resources.first,
             let size = resource.value(forKey: "fileSize") as? Int {
             return size
         }
-        return -1
+        return nil
     }
     
     public func loadData() async throws -> Data {

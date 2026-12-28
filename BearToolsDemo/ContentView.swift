@@ -34,6 +34,10 @@ struct ContentView: View {
                     .tabItem {
                         Label("转场动画", systemImage: "rectangle.on.rectangle")
                     }
+                FilePickerDemoView()
+                    .tabItem {
+                        Label("文件选取", systemImage: "folder")
+                    }
             }
             // macOS 整页转场：覆盖在 TabView 之上，连 Tab 栏一起被页面盖住
             #if os(macOS)

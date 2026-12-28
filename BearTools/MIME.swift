@@ -183,11 +183,31 @@ extension MIME {
     }
     
     public var utType: UTType? {
-        switch type {
-        case "*":
+        switch (type, subtype) {
+        case ("*", "*"):
             return .item
+        case (_, "*"):
+            // UTType(mimeType:) 不识别 "image/*" 这类通配符，会返回一个不与任何具体类型
+            // conform 的动态 UTI；这里显式映射到对应的基础 UTI（文件选择器可据此按符合性过滤）
+            switch type {
+            case "image": return .image
+            case "video": return .movie // MP4 / QuickTime / AVI 等均 conforms(to: .movie)
+            case "audio": return .audio
+            case "text": return .text
+            case "application": return .data
+            default: return nil
+            }
         default:
-            return UTType(mimeType: contentType)
+            // 系统未声明对应 MIME 标签时会返回动态 UTI，对过滤没有意义，视为无映射
+            if let exact = UTType(mimeType: contentType), !exact.isDynamic {
+                return exact
+            }
+            // 兜底：通过本库维护的已知扩展名反查系统 UTI
+            if let ext = toExt(), let byExtension = UTType(filenameExtension: ext),
+                !byExtension.isDynamic {
+                return byExtension
+            }
+            return nil
         }
     }
     

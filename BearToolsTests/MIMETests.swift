@@ -148,6 +148,19 @@ struct MIMETests {
         #expect(MIME.mime(from: ["invalid.uti"]) == nil)
     }
 
+    @Test func wildcardUTTypes() {
+        #expect(MIME.any.utType == .item)
+        #expect(MIME.anyImage.utType == .image)
+        #expect(MIME.anyVideo.utType == .movie)
+        #expect(MIME.anyAudio.utType == .audio)
+        #expect(MIME.anyText.utType == .text)
+        #expect(MIME.anyApplication.utType == .data)
+        #expect(MIME(type: "unknown", subtype: "*").utType == nil)
+        // 通配符不应生成无意义的动态 UTI
+        #expect(MIME.anyImage.utType?.isDynamic == false)
+        #expect(MIME(type: "application", subtype: "x-unregistered-vendor-type").utType == nil)
+    }
+
     @Test func conformsToUTType() {
         #expect(MIME.jpeg.conforms(to: UTType.image))
         #expect(!MIME.pdf.conforms(to: UTType.image))
