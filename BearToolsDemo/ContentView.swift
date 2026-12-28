@@ -22,6 +22,10 @@ struct ContentView: View {
                 .tabItem {
                     Label("JS 桥接", systemImage: "globe")
                 }
+            TransitionDemoView()
+                .tabItem {
+                    Label("转场动画", systemImage: "rectangle.on.rectangle")
+                }
         }
     }
 }

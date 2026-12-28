@@ -190,14 +190,14 @@ struct WebBridgeRepresentable: BTViewRepresentable {
     let replyHandler: WKScriptMessageHandlerWithReply
     let legacyHandler: LegacyBridgeHandler
 
-    func makeNSView(context: Context) -> WKWebView {
+    private func makeWebView() -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.addScriptMessageHandler(replyHandler, contentWorld: .page, name: bridgeName)
         configuration.userContentController.add(legacyHandler, contentWorld: .page, name: legacyBridgeName)
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.isInspectable = true
         legacyHandler.webView = webView
-        if let url = Bundle.main.url(forResource: "BridgeView", withExtension: "html")  {
+        if let url = Bundle.main.url(forResource: "BridgeView", withExtension: "html") {
             webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         } else {
             webView.loadHTMLString("<html><body><p>缺少 BridgeView.html 资源</p></body></html>", baseURL: nil)
@@ -205,13 +205,33 @@ struct WebBridgeRepresentable: BTViewRepresentable {
         return webView
     }
 
-    func updateNSView(_ nsView: WKWebView, context: Context) {}
-
-    static func dismantleNSView(_ nsView: WKWebView, coordinator: ()) {
-        let controller = nsView.configuration.userContentController
+    private static func removeHandlers(from webView: WKWebView) {
+        let controller = webView.configuration.userContentController
         controller.removeScriptMessageHandler(forName: bridgeName, contentWorld: .page)
         controller.removeScriptMessageHandler(forName: legacyBridgeName, contentWorld: .page)
     }
+
+    #if os(iOS)
+    func makeUIView(context: Context) -> WKWebView {
+        makeWebView()
+    }
+
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
+
+    static func dismantleUIView(_ uiView: WKWebView, coordinator: ()) {
+        removeHandlers(from: uiView)
+    }
+    #elseif os(macOS)
+    func makeNSView(context: Context) -> WKWebView {
+        makeWebView()
+    }
+
+    func updateNSView(_ nsView: WKWebView, context: Context) {}
+
+    static func dismantleNSView(_ nsView: WKWebView, coordinator: ()) {
+        removeHandlers(from: nsView)
+    }
+    #endif
 }
 
 // MARK: - View
