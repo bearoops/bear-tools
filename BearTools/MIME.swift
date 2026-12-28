@@ -175,8 +175,9 @@ extension MIME {
 
     public static func mime(from utis: [String]) -> MIME? {
         for uti in utis {
-            if let type = UTType(uti) {
-                return MIME(utType: type)
+            if let type = UTType(uti),
+                let mime = MIME(utType: type) {
+                return mime
             }
         }
         return nil
@@ -217,8 +218,8 @@ extension MIME {
     }
     
     public func conforms(to utType: UTType) -> Bool {
-        guard let selfUTType = self.utType else { return false }
-        return selfUTType.conforms(to: utType)
+        guard let type = self.utType else { return false }
+        return type.conforms(to: utType)
     }
 
     public func conforms(to mime: MIME) -> Bool {

@@ -30,7 +30,7 @@ Swift 扩展统一挂在 `.bear` 命名空间下（遵循 `BearToolsCompatible`�
 | MIME 与媒体 | `MIME.swift`、`FilePicker.swift` | MIME 解析 / HTTP 头 / 扩展名与 `UTType` 互转、相册 / 相机 / 文件 App 的 async 选择入口 |
 | 二维码解码 | `QRCodeParser.swift` | 从 `CIQRCodeDescriptor.errorCorrectedPayload` 按比特流还原内容，支持 Numeric / Alphanumeric / Byte / Kanji |
 | UI 组件 | `BTAntiCaptureView.h/.m`、`BTHandwriteView.h/.m` | 敏感页面防截屏 / 防录屏、手写签名采集与图片导出（含无障碍播报） |
-| 监控与诊断 | `MemoryMonitor.swift`、`NetworkMonitor.swift`、`RunLoopMonitor.swift`、`StackTraceHelper.swift` | 内存占用、网络状态 / 蜂窝信息 / VPN、主线程卡顿检测、主线程调用栈捕获 |
+| 监控与诊断 | `MemoryMonitor.swift`、`RunLoopMonitor.swift`、`StackTraceHelper.swift` | 内存占用、主线程卡顿检测、主线程调用栈捕获 |
 
 ## 用法示例
 
@@ -95,21 +95,24 @@ RunLoopMonitor.shared.start { stackTrace, duration in
 // 需要时 RunLoopMonitor.shared.stop()
 ```
 
-### 网络监控
+### 网络接口类型
+
+`NWPath.bear.interfaceType` 可把当前路径映射为 Wi-Fi / 蜂窝 / 有线等接口类型，配合系统 `NWPathMonitor` 使用：
 
 ```swift
-let monitor = NetworkMonitor()
-monitor.networkType
-    .receive(on: DispatchQueue.main)
-    .sink { type in
-        print("当前网络接口: \(type)")
-    }
-    .store(in: &cancellables)
-// 需要时 monitor.stopMonitoring()
+import Network
+import BearTools
+
+let monitor = NWPathMonitor()
+monitor.pathUpdateHandler = { path in
+    print("当前网络接口: \(path.bear.interfaceType)")
+}
+monitor.start(queue: .main)
+// 需要时 monitor.cancel()
 ```
 
 `BearToolsDemo` 包含五个示例页（iOS / macOS）：
-- **网络监控**：展示当前网络接口类型、监控状态与变化记录，支持重新开始监控。
+- **网络监控**：使用 `NWPathMonitor` 与 `NWPath.bear.interfaceType` 展示当前网络接口类型、监控状态与变化记录，支持重新开始监控。
 - **扫码示例**：生成测试二维码、从图片文件识别；iOS 额外支持相机实时扫码。识别结果经 `CIDetector` 拿到 `CIQRCodeDescriptor` 后交给 `QRCodeParser` 解析，Byte 模式依次尝试 UTF-8 / GB18030 解码。
 - **JS 桥接**：对比两种 JS 调原生方案——`WKScriptMessageHandlerWithReply`（`postMessage` 直接返回 Promise）与 `WKScriptMessageHandler` + `callbackId`（原生用 `evaluateJavaScript` 调 `window.__legacyBridgeCallback` 回传结果），均演示成功 / 失败 / 异步回复。
 - **转场动画**：用 `AnyTransition.modifier(active:identity:)` 实现缩放旋转、非对称弹入、3D 翻转、模糊淡入、遮罩展开等自定义转场，可切换弹簧 / 缓动 / 弹性曲线；用 `matchedGeometryEffect` 演示共享元素展开收起；整页转场在 iOS 上用 `UINavigationController` + `UIViewControllerAnimatedTransitioning` 自定义 push / pop 动画，并用 `UIPercentDrivenInteractiveTransition` + 左边缘手势支持交互式返回；macOS 上用根视图覆盖实现。
