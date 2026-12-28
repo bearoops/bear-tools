@@ -169,22 +169,45 @@ enum DemoAnimation: String, CaseIterable, Identifiable {
 // MARK: - 转场演示页
 
 struct TransitionDemoView: View {
+    @EnvironmentObject private var fullPageModel: FullPageDemoModel
+    #if os(iOS)
+    @StateObject private var router = FullPageRouter()
+    #endif
     @State private var showCard = true
     @State private var transitionKind: DemoTransition = .scaleRotate
     @State private var animationKind: DemoAnimation = .spring
     @State private var replayTask: Task<Void, Never>?
 
     var body: some View {
+        #if os(iOS)
+        // iOS：用 UIKit 的 UINavigationController + 自定义 animator 实现二级页面 push / pop 转场
+        UIKitNavigationHost(
+            router: router,
+            rootView: pageContent
+                .environmentObject(fullPageModel)
+                .environmentObject(router)
+        )
+        .onAppear {
+            router.transitionProvider = { fullPageModel.transition }
+            router.animationProvider = { fullPageModel.animation }
+        }
+        #else
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    transitionStageSection
-                    sharedElementSection
-                    notesSection
-                }
-                .padding(16)
+            pageContent
+                .navigationTitle("转场动画")
+        }
+        #endif
+    }
+
+    private var pageContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                transitionStageSection
+                fullPageSection
+                sharedElementSection
+                notesSection
             }
-            .navigationTitle("转场动画")
+            .padding(16)
         }
     }
 
@@ -316,6 +339,73 @@ struct TransitionDemoView: View {
         }
     }
 
+    // MARK: 整页转场
+
+    private var fullPageSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionTitle("整页转场（覆盖整个页面）")
+
+            HStack {
+                Text("页面转场")
+                    .font(.subheadline)
+                Spacer()
+                Picker("页面转场", selection: $fullPageModel.transition) {
+                    ForEach(FullPageTransition.allCases) { item in
+                        Text(item.title).tag(item)
+                    }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+            }
+
+            HStack {
+                Text("动画曲线")
+                    .font(.subheadline)
+                Spacer()
+                Picker("动画曲线", selection: $fullPageModel.animation) {
+                    ForEach(DemoAnimation.allCases) { item in
+                        Text(item.title).tag(item)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: 220)
+                .labelsHidden()
+            }
+
+            Button {
+                openFullPage()
+            } label: {
+                Label("打开全屏页面", systemImage: "arrow.up.left.and.arrow.down.right")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+
+            #if os(iOS)
+            Text("iOS：UINavigationController + UIViewControllerAnimatedTransitioning 自定义 push / pop 转场，推入时隐藏 Tab 栏，整页覆盖屏幕。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            #else
+            Text("macOS：系统没有公开的自定义导航转场 API，这里用根视图 ZStack 覆盖 TabView 的方式实现整页转场。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            #endif
+        }
+    }
+
+    private func openFullPage() {
+        #if os(iOS)
+        router.push(
+            FullPageDetailView()
+                .environmentObject(fullPageModel)
+                .environmentObject(router)
+        )
+        #else
+        withAnimation(fullPageModel.animation.animation) {
+            fullPageModel.isPresented = true
+        }
+        #endif
+    }
+
     // MARK: 共享元素转场
 
     private var sharedElementSection: some View {
@@ -342,6 +432,7 @@ struct TransitionDemoView: View {
             Label("非对称转场：AnyTransition.asymmetric(insertion:removal:) 可以分别定义插入和移除的动画效果。", systemImage: "arrow.left.arrow.right")
             Label("转场效果必须放在 withAnimation 或 .animation 中触发，否则状态切换不会产生动画。", systemImage: "wand.and.stars")
             Label("共享元素转场：matchedGeometryEffect(id:in:) 配合 @Namespace，在 if/else 切换的两个视图之间保持几何连续性。", systemImage: "rectangle.on.rectangle")
+            Label("整页转场：iOS 用 UINavigationController + UIViewControllerAnimatedTransitioning 自定义 push / pop 动画；macOS 用根视图 ZStack 覆盖实现整页转场。", systemImage: "rectangle.portrait.on.rectangle.portrait")
         }
         .font(.footnote)
         .foregroundStyle(.secondary)
