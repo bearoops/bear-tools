@@ -137,14 +137,13 @@ struct QRCodeScanView: View {
     @State private var showScanner = false
 
     var body: some View {
-        NavigationView {
+        NavigationStack() {
             List {
                 generateSection
                 sourceSection
                 resultSection
                 noteSection
             }
-            .navigationTitle("扫码示例")
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.image]) { result in
                 switch result {
                 case .success(let url):

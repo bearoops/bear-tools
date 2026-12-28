@@ -18,6 +18,10 @@ struct ContentView: View {
                 .tabItem {
                     Label("扫码示例", systemImage: "qrcode.viewfinder")
                 }
+            WebBridgeView()
+                .tabItem {
+                    Label("JS 桥接", systemImage: "globe")
+                }
         }
     }
 }

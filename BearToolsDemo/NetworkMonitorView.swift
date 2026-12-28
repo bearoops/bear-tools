@@ -100,13 +100,12 @@ struct NetworkMonitorView: View {
     @StateObject private var viewModel = NetworkMonitorViewModel()
 
     var body: some View {
-        NavigationView {
+        NavigationStack() {
             List {
                 statusSection
                 logSection
                 infoSection
             }
-            .navigationTitle("网络监控")
             .onAppear {
                 viewModel.startMonitoring()
             }

@@ -108,9 +108,10 @@ monitor.networkType
 // 需要时 monitor.stopMonitoring()
 ```
 
-`BearToolsDemo` 包含两个示例页（iOS / macOS）：
+`BearToolsDemo` 包含三个示例页（iOS / macOS）：
 - **网络监控**：展示当前网络接口类型、监控状态与变化记录，支持重新开始监控。
 - **扫码示例**：生成测试二维码、从图片文件识别；iOS 额外支持相机实时扫码。识别结果经 `CIDetector` 拿到 `CIQRCodeDescriptor` 后交给 `QRCodeParser` 解析，Byte 模式依次尝试 UTF-8 / GB18030 解码。
+- **JS 桥接**：用 `WKScriptMessageHandlerWithReply` 演示 `WKWebView` 中 JS 调原生并返回 Promise 结果（成功 / 失败 / 异步回复）。
 
 ## 测试
 
