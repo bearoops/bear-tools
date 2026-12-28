@@ -180,13 +180,16 @@ struct TransitionDemoView: View {
 
     var body: some View {
         #if os(iOS)
-        // iOS：用 UIKit 的 UINavigationController + 自定义 animator 实现二级页面 push / pop 转场
+        // iOS：UINavigationController + 自定义 animator 实现二级页 push / pop 转场，
+        // 二级页显示时通过 SwiftUI 的 toolbar 隐藏 Tab 栏，让页面整页覆盖屏幕
         UIKitNavigationHost(
             router: router,
             rootView: pageContent
                 .environmentObject(fullPageModel)
                 .environmentObject(router)
         )
+        .ignoresSafeArea()
+        .toolbar(router.isDetailPushed ? .hidden : .visible, for: .tabBar)
         .onAppear {
             router.transitionProvider = { fullPageModel.transition }
             router.animationProvider = { fullPageModel.animation }
@@ -381,7 +384,7 @@ struct TransitionDemoView: View {
             .buttonStyle(.borderedProminent)
 
             #if os(iOS)
-            Text("iOS：UINavigationController + UIViewControllerAnimatedTransitioning 自定义 push / pop 转场，推入时隐藏 Tab 栏，整页覆盖屏幕。")
+            Text("iOS：UINavigationController + UIViewControllerAnimatedTransitioning 自定义 push / pop 转场，二级页通过 .toolbar(.hidden, for: .tabBar) 隐藏 Tab 栏实现整页覆盖。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             #else

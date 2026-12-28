@@ -11,6 +11,11 @@ struct ContentView: View {
     @StateObject private var fullPageModel = FullPageDemoModel()
 
     var body: some View {
+        tabContent
+            .environmentObject(fullPageModel)
+    }
+
+    private var tabContent: some View {
         ZStack {
             TabView {
                 NetworkMonitorView()
@@ -30,7 +35,7 @@ struct ContentView: View {
                         Label("转场动画", systemImage: "rectangle.on.rectangle")
                     }
             }
-            // 整页转场：覆盖在 TabView 之上，连 Tab 栏一起被页面盖住
+            // macOS 整页转场：覆盖在 TabView 之上，连 Tab 栏一起被页面盖住
             #if os(macOS)
             if fullPageModel.isPresented {
                 FullPageDetailView()
@@ -39,6 +44,5 @@ struct ContentView: View {
             }
             #endif
         }
-        .environmentObject(fullPageModel)
     }
 }

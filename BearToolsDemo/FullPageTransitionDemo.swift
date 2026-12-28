@@ -186,6 +186,8 @@ final class FullPageRouter: ObservableObject {
     weak var navigationController: UINavigationController?
     var transitionProvider: () -> FullPageTransition = { .slideFromTrailing }
     var animationProvider: () -> DemoAnimation = { .spring }
+    /// 是否处于二级页面：由外层 SwiftUI 页面监听，用 .toolbar(.hidden, for: .tabBar) 隐藏 Tab 栏
+    @Published var isDetailPushed = false
 
     func animator(for operation: UINavigationController.Operation) -> UIViewControllerAnimatedTransitioning? {
         guard operation == .push || operation == .pop else { return nil }
@@ -198,13 +200,13 @@ final class FullPageRouter: ObservableObject {
 
     func push<V: View>(_ view: V) {
         guard let navigationController else { return }
+        isDetailPushed = true
         let host = UIHostingController(rootView: view)
-        // 推入二级页面时隐藏 Tab 栏，让页面整页覆盖屏幕
-        host.hidesBottomBarWhenPushed = true
         navigationController.pushViewController(host, animated: true)
     }
 
     func pop() {
+        isDetailPushed = false
         navigationController?.popViewController(animated: true)
     }
 }
@@ -433,6 +435,7 @@ struct UIKitNavigationHost<Root: View>: UIViewControllerRepresentable {
             willShow viewController: UIViewController,
             animated: Bool
         ) {
+            // 根页面显示导航栏与大标题，二级页隐藏导航栏
             let isRoot = viewController === navigationController.viewControllers.first
             navigationController.setNavigationBarHidden(!isRoot, animated: animated)
             // 自定义 animator 未实现交互式转场，关闭系统边缘返回手势避免冲突
