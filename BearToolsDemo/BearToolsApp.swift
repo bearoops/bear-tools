@@ -2,8 +2,6 @@
 //  BearToolsApp.swift
 //  BearTools
 //
-//  Created by issuser on 2026/3/25.
-//
 
 import SwiftUI
 

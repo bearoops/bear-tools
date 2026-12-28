@@ -81,8 +81,8 @@
 				BearToolsWrapper.swift,
 				BTBaseModel.h,
 				BTBaseModel.m,
-				BTGlobalTools.h,
-				BTGlobalTools.m,
+				BTBearTools.h,
+				BTBearTools.m,
 				MemoryMonitor.swift,
 				MIME.swift,
 				MmapFile.swift,
@@ -94,7 +94,7 @@
 			);
 			publicHeaders = (
 				BearTools.h,
-				BTGlobalTools.h,
+				BTBearTools.h,
 			);
 			target = 657B07B730BE7195002B0D86 /* BearTools */;
 		};
@@ -857,10 +857,18 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
-				"OTHER_LDFLAGS[sdk=iphoneos*]" = ("$(inherited)", "-framework", "BearViews", );
-				"OTHER_LDFLAGS[sdk=iphonesimulator*]" = ("$(inherited)", "-framework", "BearViews", );
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
 				MARKETING_VERSION = 1.0;
+				"OTHER_LDFLAGS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"-framework",
+					BearViews,
+				);
+				"OTHER_LDFLAGS[sdk=iphonesimulator*]" = (
+					"$(inherited)",
+					"-framework",
+					BearViews,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.bear.tools;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -908,10 +916,18 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
-				"OTHER_LDFLAGS[sdk=iphoneos*]" = ("$(inherited)", "-framework", "BearViews", );
-				"OTHER_LDFLAGS[sdk=iphonesimulator*]" = ("$(inherited)", "-framework", "BearViews", );
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
 				MARKETING_VERSION = 1.0;
+				"OTHER_LDFLAGS[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"-framework",
+					BearViews,
+				);
+				"OTHER_LDFLAGS[sdk=iphonesimulator*]" = (
+					"$(inherited)",
+					"-framework",
+					BearViews,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.bear.tools;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

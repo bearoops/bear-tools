@@ -1,8 +1,6 @@
 //
 //  FilePicker.swift
-//  bocl
-//
-//  Created by 小熊 on 2025/9/30.
+//  BearViews
 //
 
 import BearTools

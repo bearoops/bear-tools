@@ -2,8 +2,6 @@
 //  MemoryMonitor.swift
 //  BearTools
 //
-//  Created by 小熊 on 2025/10/14.
-//
 
 import Foundation
 import MachO

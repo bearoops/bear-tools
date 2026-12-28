@@ -2,8 +2,6 @@
 //  ObjcWrapper.swift
 //  BearTools
 //
-//  Created by 小熊 on 2025/10/21.
-//
 
 import UIKit
 import CoreLocation
@@ -45,10 +43,9 @@ public class ObjcWrapper: NSObject {
         bundle: Bundle = .main,
         owner: Any? = nil
     ) -> AnyObject? {
-//        type.bear.viewFromNib(bundle: bundle, owner: owner)
         let name = NSStringFromClass(type)
         let components = name.components(separatedBy: ".")
-        if let nn = components.last { // Swift有命名空间
+        if let nn = components.last { // Swift 有命名空间
             let nib = UINib(nibName: nn, bundle: bundle)
             let view = nib.instantiate(withOwner: owner).first
             return view as AnyObject

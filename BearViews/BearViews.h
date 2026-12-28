@@ -2,8 +2,6 @@
 //  BearViews.h
 //  BearTools
 //
-//  Created by issuser on 2026/12/24.
-//
 
 #ifndef BearViews_h
 #define BearViews_h

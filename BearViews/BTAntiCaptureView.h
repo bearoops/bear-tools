@@ -2,8 +2,6 @@
 //  BTAntiCaptureView.h
 //  BTAntiCapture
 //
-//  Created by 李招雄 on 2025/1/2.
-//
 
 #import <UIKit/UIKit.h>
 

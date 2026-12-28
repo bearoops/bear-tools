@@ -2,8 +2,6 @@
 //  BTAntiCaptureView.m
 //  BTAntiCapture
 //
-//  Created by 李招雄 on 2025/1/2.
-//
 
 #import "BTAntiCaptureView.h"
 #import <objc/runtime.h>

@@ -2,9 +2,6 @@
 //  BTBaseModel.m
 //  BearTools
 //
-//  Created by 李招雄 on 2024/5/11.
-//  Copyright © 2024 jhb. All rights reserved.
-//
 
 #import "BTBaseModel.h"
 

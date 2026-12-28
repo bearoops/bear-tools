@@ -2,8 +2,6 @@
 //  MIME.swift
 //  BearTools
 //
-//  Created by 小熊 on 2025/12/8.
-//
 
 import Foundation
 import UniformTypeIdentifiers

@@ -2,11 +2,9 @@
 //  BTHandwriteView.m
 //  BTHandwrite
 //
-//  Created by 李招雄 on 2024/6/11.
-//
 
 #import "BTHandwriteView.h"
-#import "BTGlobalTools.h"
+#import "BTBearTools.h"
 #import <PencilKit/PencilKit.h>
 
 @interface BTHandwriteView ()

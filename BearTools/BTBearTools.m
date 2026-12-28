@@ -1,11 +1,9 @@
 //
-//  BTGlobalTools.m
+//  BTBearTools.m
 //  BaseTools
 //
-//  Created by shenma on 2025/10/11.
-//
 
-#import "BTGlobalTools.h"
+#import "BTBearTools.h"
 #import <mach/mach.h>
 #import <CoreGraphics/CoreGraphics.h>
 

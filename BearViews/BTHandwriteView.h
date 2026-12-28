@@ -2,8 +2,6 @@
 //  BTHandwriteView.h
 //  BTHandwrite
 //
-//  Created by 李招雄 on 2024/6/11.
-//
 
 #import <UIKit/UIKit.h>
 

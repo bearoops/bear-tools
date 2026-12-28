@@ -1,8 +1,6 @@
 //
-//  BTGlobalTools.h
+//  BTBearTools.h
 //  BaseTools
-//
-//  Created by shenma on 2025/10/11.
 //
 
 #import <Foundation/Foundation.h>

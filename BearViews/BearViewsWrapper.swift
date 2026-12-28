@@ -2,8 +2,6 @@
 //  BearViewsWrapper.swift
 //  BearViews
 //
-//  Created by issuser on 2026/12/24.
-//
 
 import UIKit
 import BearTools

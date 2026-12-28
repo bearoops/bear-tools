@@ -2,8 +2,6 @@
 //  BearToolsWrapper.swift
 //  BearTools
 //
-//  Created by issuser on 2026/11/4.
-//
 
 import CoreServices
 import Security

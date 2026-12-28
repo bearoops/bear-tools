@@ -2,8 +2,6 @@
 //  NetworkMonitorView.swift
 //  BearToolsDemo
 //
-//  Created by issuser on 2026/12/24.
-//
 
 import SwiftUI
 import Combine

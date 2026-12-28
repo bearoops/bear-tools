@@ -2,8 +2,6 @@
 //  QRCodeParser.swift
 //  BearTools
 //
-//  Created by issuser on 2026/12/24.
-//
 
 import Foundation
 import CoreImage

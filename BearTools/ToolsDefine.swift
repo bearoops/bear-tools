@@ -2,8 +2,6 @@
 //  ToolsDefine.swift
 //  BearTools
 //
-//  Created by issuser on 2026/12/28.
-//
 
 import Foundation
 

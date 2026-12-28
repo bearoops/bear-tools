@@ -2,8 +2,6 @@
 //  QRCodeScanView.swift
 //  BearToolsDemo
 //
-//  Created by issuser on 2026/12/25.
-//
 
 import SwiftUI
 import Combine
