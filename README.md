@@ -112,7 +112,7 @@ monitor.networkType
 - **网络监控**：展示当前网络接口类型、监控状态与变化记录，支持重新开始监控。
 - **扫码示例**：生成测试二维码、从图片文件识别；iOS 额外支持相机实时扫码。识别结果经 `CIDetector` 拿到 `CIQRCodeDescriptor` 后交给 `QRCodeParser` 解析，Byte 模式依次尝试 UTF-8 / GB18030 解码。
 - **JS 桥接**：对比两种 JS 调原生方案——`WKScriptMessageHandlerWithReply`（`postMessage` 直接返回 Promise）与 `WKScriptMessageHandler` + `callbackId`（原生用 `evaluateJavaScript` 调 `window.__legacyBridgeCallback` 回传结果），均演示成功 / 失败 / 异步回复。
-- **转场动画**：用 `AnyTransition.modifier(active:identity:)` 实现缩放旋转、非对称弹入、3D 翻转、模糊淡入、遮罩展开等自定义转场，可切换弹簧 / 缓动 / 弹性曲线；用 `matchedGeometryEffect` 演示共享元素展开收起；整页转场在 iOS 上用 `UINavigationController` + `UIViewControllerAnimatedTransitioning` 自定义 push / pop 动画，macOS 上用根视图覆盖实现。
+- **转场动画**：用 `AnyTransition.modifier(active:identity:)` 实现缩放旋转、非对称弹入、3D 翻转、模糊淡入、遮罩展开等自定义转场，可切换弹簧 / 缓动 / 弹性曲线；用 `matchedGeometryEffect` 演示共享元素展开收起；整页转场在 iOS 上用 `UINavigationController` + `UIViewControllerAnimatedTransitioning` 自定义 push / pop 动画，并用 `UIPercentDrivenInteractiveTransition` + 左边缘手势支持交互式返回；macOS 上用根视图覆盖实现。
 
 ## 测试
 

@@ -148,6 +148,11 @@ struct FullPageDetailView: View {
                     .font(.subheadline)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
+                #if os(iOS)
+                Text("从屏幕左边缘向右滑动可交互式返回")
+                    .font(.caption)
+                    .opacity(0.85)
+                #endif
                 Spacer()
                 Button {
                     closePage()
@@ -188,6 +193,8 @@ final class FullPageRouter: ObservableObject {
     var animationProvider: () -> DemoAnimation = { .spring }
     /// 是否处于二级页面：由外层 SwiftUI 页面监听，用 .toolbar(.hidden, for: .tabBar) 隐藏 Tab 栏
     @Published var isDetailPushed = false
+    /// 交互式返回（左边缘右滑）使用的进度驱动转场
+    private var interactivePop: UIPercentDrivenInteractiveTransition?
 
     func animator(for operation: UINavigationController.Operation) -> UIViewControllerAnimatedTransitioning? {
         guard operation == .push || operation == .pop else { return nil }
@@ -198,6 +205,11 @@ final class FullPageRouter: ObservableObject {
         )
     }
 
+    /// 返回给导航代理的交互控制器：仅交互式 pop 时非空
+    var interactionController: UIViewControllerInteractiveTransitioning? {
+        interactivePop
+    }
+
     func push<V: View>(_ view: V) {
         guard let navigationController else { return }
         isDetailPushed = true
@@ -206,8 +218,36 @@ final class FullPageRouter: ObservableObject {
     }
 
     func pop() {
-        isDetailPushed = false
         navigationController?.popViewController(animated: true)
+    }
+
+    // MARK: 交互式 pop
+
+    func beginInteractivePop() {
+        guard let navigationController,
+              navigationController.viewControllers.count > 1,
+              interactivePop == nil else { return }
+        let interaction = UIPercentDrivenInteractiveTransition()
+        interaction.completionCurve = .easeOut
+        interactivePop = interaction
+        // 触发 pop，导航代理会同时拿到 animator 和 interactivePop
+        navigationController.popViewController(animated: true)
+    }
+
+    func updateInteractivePop(percent: CGFloat) {
+        interactivePop?.update(percent)
+    }
+
+    func finishInteractivePop() {
+        interactivePop?.finish()
+    }
+
+    func cancelInteractivePop() {
+        interactivePop?.cancel()
+    }
+
+    func interactivePopDidFinish() {
+        interactivePop = nil
     }
 }
 
@@ -346,6 +386,19 @@ final class FullPageTransitionAnimator: NSObject, UIViewControllerAnimatedTransi
             ctx.completeTransition(!ctx.transitionWasCancelled)
         }
 
+        if ctx.isInteractive {
+            // UIPercentDrivenInteractiveTransition 无法正确接管弹簧动画（取消后不回调 completion），
+            // 交互式转场统一改用可被进度驱动的缓动曲线，由手指进度控制
+            UIView.animate(
+                withDuration: duration,
+                delay: 0,
+                options: [.curveEaseOut, .allowUserInteraction],
+                animations: animations,
+                completion: completion
+            )
+            return
+        }
+
         switch animation {
         case .spring:
             UIView.animate(
@@ -404,6 +457,18 @@ struct UIKitNavigationHost<Root: View>: UIViewControllerRepresentable {
         nav.navigationBar.prefersLargeTitles = true
         nav.delegate = context.coordinator
         router.navigationController = nav
+
+        // 左边缘右滑手势：驱动交互式 pop 转场
+        let edgePan = UIScreenEdgePanGestureRecognizer(
+            target: context.coordinator,
+            action: #selector(Coordinator.handleEdgePan(_:))
+        )
+        edgePan.edges = .left
+        edgePan.delegate = context.coordinator
+        nav.view.addGestureRecognizer(edgePan)
+        // 系统自带的边缘返回手势与自定义转场冲突，关闭它，改用上面的自定义手势
+        nav.interactivePopGestureRecognizer?.isEnabled = false
+
         return nav
     }
 
@@ -414,7 +479,7 @@ struct UIKitNavigationHost<Root: View>: UIViewControllerRepresentable {
         }
     }
 
-    final class Coordinator: NSObject, UINavigationControllerDelegate {
+    final class Coordinator: NSObject, UINavigationControllerDelegate, UIGestureRecognizerDelegate {
         let router: FullPageRouter
 
         init(router: FullPageRouter) {
@@ -432,14 +497,60 @@ struct UIKitNavigationHost<Root: View>: UIViewControllerRepresentable {
 
         func navigationController(
             _ navigationController: UINavigationController,
+            interactionControllerFor animationController: UIViewControllerAnimatedTransitioning
+        ) -> UIViewControllerInteractiveTransitioning? {
+            router.interactionController
+        }
+
+        func navigationController(
+            _ navigationController: UINavigationController,
             willShow viewController: UIViewController,
             animated: Bool
         ) {
             // 根页面显示导航栏与大标题，二级页隐藏导航栏
             let isRoot = viewController === navigationController.viewControllers.first
             navigationController.setNavigationBarHidden(!isRoot, animated: animated)
-            // 自定义 animator 未实现交互式转场，关闭系统边缘返回手势避免冲突
-            navigationController.interactivePopGestureRecognizer?.isEnabled = false
+        }
+
+        func navigationController(
+            _ navigationController: UINavigationController,
+            didShow viewController: UIViewController,
+            animated: Bool
+        ) {
+            router.interactivePopDidFinish()
+            router.isDetailPushed = navigationController.viewControllers.count > 1
+        }
+
+        // MARK: 交互式返回手势
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            guard let nav = router.navigationController else { return false }
+            // 只有二级页存在且没有其他转场在进行时才响应边缘返回
+            return nav.viewControllers.count > 1 && nav.transitionCoordinator == nil
+        }
+
+        @objc func handleEdgePan(_ gesture: UIScreenEdgePanGestureRecognizer) {
+            guard let nav = router.navigationController else { return }
+            let translation = gesture.translation(in: nav.view)
+            let width = max(nav.view.bounds.width, 1)
+            let progress = min(max(translation.x / width, 0), 1)
+
+            switch gesture.state {
+            case .began:
+                router.beginInteractivePop()
+            case .changed:
+                router.updateInteractivePop(percent: progress)
+            case .ended, .cancelled:
+                let velocity = gesture.velocity(in: nav.view)
+                let shouldFinish = gesture.state == .ended && (progress > 0.35 || velocity.x > 500)
+                if shouldFinish {
+                    router.finishInteractivePop()
+                } else {
+                    router.cancelInteractivePop()
+                }
+            default:
+                break
+            }
         }
     }
 }

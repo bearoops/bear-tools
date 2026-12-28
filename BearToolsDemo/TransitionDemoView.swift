@@ -384,7 +384,7 @@ struct TransitionDemoView: View {
             .buttonStyle(.borderedProminent)
 
             #if os(iOS)
-            Text("iOS：UINavigationController + UIViewControllerAnimatedTransitioning 自定义 push / pop 转场，二级页通过 .toolbar(.hidden, for: .tabBar) 隐藏 Tab 栏实现整页覆盖。")
+            Text("iOS：UINavigationController + UIViewControllerAnimatedTransitioning 自定义 push / pop 转场，二级页通过 .toolbar(.hidden, for: .tabBar) 隐藏 Tab 栏；支持左边缘右滑的交互式返回。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             #else
