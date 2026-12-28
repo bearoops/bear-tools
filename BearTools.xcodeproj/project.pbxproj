@@ -83,6 +83,7 @@
 				RunLoopMonitor.swift,
 				StackTraceHelper.swift,
 				ToolsConfig.swift,
+				ToolsDefine.swift,
 			);
 			publicHeaders = (
 				BearTools.h,

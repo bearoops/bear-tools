@@ -8,6 +8,7 @@
 import SwiftUI
 import Combine
 import WebKit
+import BearTools
 #if os(iOS)
 import UIKit
 #elseif os(macOS)
@@ -185,66 +186,33 @@ final class WebBridgeViewModel: ObservableObject {
 
 // MARK: - WKWebView 封装
 
-private func makeWebView(
-    replyHandler: WKScriptMessageHandlerWithReply,
-    legacyHandler: LegacyBridgeHandler
-) -> WKWebView {
-    let configuration = WKWebViewConfiguration()
-    configuration.userContentController.addScriptMessageHandler(replyHandler, contentWorld: .page, name: bridgeName)
-    configuration.userContentController.add(legacyHandler, contentWorld: .page, name: legacyBridgeName)
-    let webView = WKWebView(frame: .zero, configuration: configuration)
-    legacyHandler.webView = webView
-    loadBridgePage(into: webView)
-    webView.isInspectable = true
-    return webView
-}
-
-/// 从 App Bundle 加载 BridgeView.html（同步文件夹会自动把它作为资源打包）
-private func loadBridgePage(into webView: WKWebView) {
-    guard let url = Bundle.main.url(forResource: "BridgeView", withExtension: "html") else {
-        webView.loadHTMLString("<html><body><p>缺少 BridgeView.html 资源</p></body></html>", baseURL: nil)
-        return
-    }
-    webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
-}
-
-private func removeBridgeHandlers(from webView: WKWebView) {
-    let controller = webView.configuration.userContentController
-    controller.removeScriptMessageHandler(forName: bridgeName, contentWorld: .page)
-    controller.removeScriptMessageHandler(forName: legacyBridgeName, contentWorld: .page)
-}
-
-#if os(iOS)
-struct WebBridgeRepresentable: UIViewRepresentable {
-    let replyHandler: WKScriptMessageHandlerWithReply
-    let legacyHandler: LegacyBridgeHandler
-
-    func makeUIView(context: Context) -> WKWebView {
-        makeWebView(replyHandler: replyHandler, legacyHandler: legacyHandler)
-    }
-
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
-
-    static func dismantleUIView(_ uiView: WKWebView, coordinator: ()) {
-        removeBridgeHandlers(from: uiView)
-    }
-}
-#elseif os(macOS)
-struct WebBridgeRepresentable: NSViewRepresentable {
+struct WebBridgeRepresentable: BTViewRepresentable {
     let replyHandler: WKScriptMessageHandlerWithReply
     let legacyHandler: LegacyBridgeHandler
 
     func makeNSView(context: Context) -> WKWebView {
-        makeWebView(replyHandler: replyHandler, legacyHandler: legacyHandler)
+        let configuration = WKWebViewConfiguration()
+        configuration.userContentController.addScriptMessageHandler(replyHandler, contentWorld: .page, name: bridgeName)
+        configuration.userContentController.add(legacyHandler, contentWorld: .page, name: legacyBridgeName)
+        let webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.isInspectable = true
+        legacyHandler.webView = webView
+        if let url = Bundle.main.url(forResource: "BridgeView", withExtension: "html")  {
+            webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        } else {
+            webView.loadHTMLString("<html><body><p>缺少 BridgeView.html 资源</p></body></html>", baseURL: nil)
+        }
+        return webView
     }
 
     func updateNSView(_ nsView: WKWebView, context: Context) {}
 
     static func dismantleNSView(_ nsView: WKWebView, coordinator: ()) {
-        removeBridgeHandlers(from: nsView)
+        let controller = nsView.configuration.userContentController
+        controller.removeScriptMessageHandler(forName: bridgeName, contentWorld: .page)
+        controller.removeScriptMessageHandler(forName: legacyBridgeName, contentWorld: .page)
     }
 }
-#endif
 
 // MARK: - View
 
